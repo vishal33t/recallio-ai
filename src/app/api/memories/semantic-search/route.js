@@ -80,6 +80,7 @@ export async function GET(request) {
         WHERE s."userId" = ${session.user.id}
           AND s."category" = ${category}
           AND e."embedding" IS NOT NULL
+          AND (e."embedding" <=> ${vectorString}::vector) < 0.45
         ORDER BY e."embedding" <=> ${vectorString}::vector ASC
         LIMIT 10
       `;
@@ -107,6 +108,7 @@ export async function GET(request) {
         INNER JOIN "ExtractedInformation" AS e ON e."screenshotId" = s."id"
         WHERE s."userId" = ${session.user.id}
           AND e."embedding" IS NOT NULL
+          AND (e."embedding" <=> ${vectorString}::vector) < 0.45
         ORDER BY e."embedding" <=> ${vectorString}::vector ASC
         LIMIT 10
       `;
