@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 
 const CATEGORIES = [
   { value: "all", label: "All Categories" },
@@ -451,13 +450,11 @@ export default function MemorySearch({ initialMemories }) {
                 className="overflow-hidden rounded-xl border bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
               >
                 {memory.imageUrl ? (
-                  <div className="relative h-64 w-full bg-gray-100">
-                    <Image
+                  <div className="h-64 w-full bg-gray-100">
+                    <img
                       src={memory.imageUrl}
                       alt={memory.fileName || "Saved memory"}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover"
+                      className="h-full w-full object-cover"
                       loading="lazy"
                       referrerPolicy="no-referrer"
                       onError={(event) => {
