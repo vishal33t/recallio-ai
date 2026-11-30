@@ -1,47 +1,36 @@
 import { redirect } from "next/navigation";
-
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
-
+import { getMemoriesByCategory } from "@/services/memoryService";
 import DashboardSidebar from "@/components/DashboardSidebar";
 import DashboardHeader from "@/components/DashboardHeader";
 import CategoryMemoryList from "@/components/CategoryMemoryList";
 
 export default async function InternshipsPage() {
   const session = await auth();
+  if (!session?.user?.id) redirect("/login");
 
-  if (!session?.user?.id) {
-    redirect("/login");
-  }
-
-  const memories = await prisma.screenshot.findMany({
-    where: {
-      userId: session.user.id,
-      category: "internship",
-    },
-    include: {
-      extractedInformation: true,
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
+  const memories = await getMemoriesByCategory(session.user.id, "internship");
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="flex min-h-screen bg-gray-50">
       <DashboardSidebar />
 
-      <main className="ml-64 min-h-screen">
-        <DashboardHeader />
+      <div className="flex flex-1 flex-col md:ml-64">
+        <DashboardHeader
+          title="Internships"
+          subtitle="AI-detected internship opportunities"
+        />
 
-        <div className="p-8">
-          <CategoryMemoryList
-            memories={memories}
-            title="Internships"
-            description="AI-detected internship opportunities saved in your MemoryVault."
-          />
-        </div>
-      </main>
+        <main className="flex-1 p-6">
+          <div className="mx-auto max-w-7xl">
+            <CategoryMemoryList
+              memories={memories}
+              title="Internships"
+              description="AI-detected internship opportunities saved in your Recallio."
+            />
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

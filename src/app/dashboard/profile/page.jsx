@@ -1,61 +1,42 @@
 import { redirect } from "next/navigation";
-
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-
 import DashboardSidebar from "@/components/DashboardSidebar";
 import DashboardHeader from "@/components/DashboardHeader";
 import ProfileForm from "@/components/ProfileForm";
+import { APP_NAME } from "@/lib/brand";
 
 export default async function ProfilePage() {
   const session = await auth();
-
-  if (!session?.user?.id) {
-    redirect("/login");
-  }
+  if (!session?.user?.id) redirect("/login");
 
   const user = await prisma.user.findUnique({
-    where: {
-      id: session.user.id,
-    },
-    select: {
-      name: true,
-      email: true,
-      createdAt: true,
-    },
+    where: { id: session.user.id },
+    select: { name: true, email: true, createdAt: true },
   });
 
-  if (!user) {
-    redirect("/login");
-  }
+  if (!user) redirect("/login");
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
+    <div className="flex min-h-screen bg-gray-50 text-gray-900">
       <DashboardSidebar />
 
-      <main className="ml-64 min-h-screen">
-        <DashboardHeader />
+      <div className="flex flex-1 flex-col md:ml-64">
+        <DashboardHeader
+          title="Profile"
+          subtitle={`Manage your ${APP_NAME} account`}
+        />
 
-        <div className="p-8">
+        <main className="flex-1 p-6">
           <div className="mx-auto max-w-3xl">
-            <div className="mb-8">
-              <h1 className="text-3xl font-bold">
-                Profile
-              </h1>
-
-              <p className="mt-2 text-sm text-gray-500">
-                Manage your MemoryVault account.
-              </p>
-            </div>
-
             <ProfileForm
               initialName={user.name || ""}
               email={user.email}
               createdAt={user.createdAt.toISOString()}
             />
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

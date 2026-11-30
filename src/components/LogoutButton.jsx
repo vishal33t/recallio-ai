@@ -1,20 +1,20 @@
 "use client";
 
 import { signOut } from "next-auth/react";
+import { LogOut } from "lucide-react";
 
 export default function LogoutButton() {
   async function handleLogout() {
-    await signOut({
-      callbackUrl: "/login",
-    });
+    await signOut({ callbackUrl: "/login" });
   }
 
   return (
     <button
       onClick={handleLogout}
-      className="w-full rounded-lg px-4 py-2 text-left text-sm text-red-600 transition hover:bg-red-50"
+      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-600 transition hover:bg-red-50"
     >
-      🚪 Logout
+      <LogOut className="h-4 w-4" />
+      Sign out
     </button>
   );
 }

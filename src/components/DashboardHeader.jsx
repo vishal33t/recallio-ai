@@ -1,27 +1,20 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-
 import NotificationBell from "@/components/NotificationBell";
 import ProfileMenu from "@/components/ProfileMenu";
+import MobileNav from "@/components/MobileNav";
 
-export default async function DashboardHeader() {
+export default async function DashboardHeader({ title, subtitle }) {
   const session = await auth();
 
   let userName = session?.user?.name || "User";
 
-  if (session?.user?.id) {
+  if (!session?.user?.name && session?.user?.id) {
     const user = await prisma.user.findUnique({
-      where: {
-        id: session.user.id,
-      },
-      select: {
-        name: true,
-      },
+      where: { id: session.user.id },
+      select: { name: true },
     });
-
-    if (user?.name) {
-      userName = user.name;
-    }
+    if (user?.name) userName = user.name;
   }
 
   const initials = userName
@@ -32,26 +25,24 @@ export default async function DashboardHeader() {
     .join("");
 
   return (
-    <header className="flex items-center justify-between border-b bg-white px-6 py-4">
-      {/* Title section */}
-      <div>
-        <h2 className="text-xl font-semibold">
-          Dashboard
-        </h2>
-
-        <p className="text-sm text-gray-500">
-          Your personal memory space
-        </p>
+    <header className="sticky top-0 z-30 flex items-center justify-between border-b border-gray-200 bg-white/80 px-4 py-3.5 backdrop-blur sm:px-6">
+      {/* Left: Mobile hamburger + Title section */}
+      <div className="flex items-center gap-3">
+        <MobileNav />
+        <div>
+          {title && (
+            <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+          )}
+          {subtitle && (
+            <p className="text-xs text-gray-500">{subtitle}</p>
+          )}
+        </div>
       </div>
 
       {/* Action items */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3">
         <NotificationBell />
-
-        <ProfileMenu
-          userName={userName}
-          initials={initials || "U"}
-        />
+        <ProfileMenu userName={userName} initials={initials || "U"} />
       </div>
     </header>
   );
