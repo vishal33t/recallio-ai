@@ -9,12 +9,19 @@ export async function GET(request) {
     // 1. Protect the cron endpoint
     // ---------------------------------------
 
+    // Fail closed: without a configured secret nobody may trigger this.
+    if (!process.env.CRON_SECRET) {
+      console.error("CRON_SECRET is not configured.");
+
+      return NextResponse.json(
+        { error: "Cron is not configured." },
+        { status: 503 }
+      );
+    }
+
     const authHeader = request.headers.get("authorization");
 
-    if (
-      process.env.CRON_SECRET &&
-      authHeader !== `Bearer ${process.env.CRON_SECRET}`
-    ) {
+    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }

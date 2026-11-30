@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { navigationItems } from "@/lib/navigation";
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 
 export default function DashboardSidebar() {
   return (
@@ -7,11 +8,11 @@ export default function DashboardSidebar() {
       {/* Logo / Header */}
       <div className="border-b p-6">
         <h1 className="text-xl font-bold">
-          MemoryVault AI
+          {APP_NAME}
         </h1>
 
         <p className="mt-1 text-sm text-gray-500">
-          Save anything. Forget nothing.
+          {APP_TAGLINE}
         </p>
       </div>
 

@@ -28,9 +28,18 @@ model Screenshot {
   fileName             String
   status               String                @default("uploaded")
   extractedText        String?
+  // SHA-256 of the uploaded file, used to detect duplicate uploads per user.
+  contentHash          String?
+  // Last processing failure shown to the user (never raw internal errors).
+  processingError      String?
+  processedAt          DateTime?
   extractedInformation ExtractedInformation?
   reminders            Reminder[]
   user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, category])
+  @@index([userId, contentHash])
 }
 
 model ExtractedInformation {
@@ -43,21 +52,30 @@ model ExtractedInformation {
   deadline     DateTime?
   location     String?
   skills       String[]   @default([])
+  // Category-specific fields (salary, platform, instructor, price, url,
+  // eventDate, eventTime, registration). Only values found in the screenshot.
+  details      Json?
+  // pgvector column created by the add_pgvector migration. Read/written with
+  // raw SQL only; declared here so Prisma does not treat it as drift.
+  embedding    Unsupported("vector(3072)")?
   screenshot   Screenshot @relation(fields: [screenshotId], references: [id], onDelete: Cascade)
 }
 
 model Reminder {
-   id           String   @id @default(cuid())
+  id           String      @id @default(cuid())
   userId       String
   screenshotId String?
   title        String
   remindAt     DateTime
-  completed    Boolean  @default(false)
-  type         String   @default("manual")
-  notified     Boolean  @default(false)
-  emailSent    Boolean  @default(false)
-  whatsappSent Boolean  @default(false)
-  createdAt    DateTime @default(now())
+  completed    Boolean     @default(false)
+  type         String      @default("manual")
+  notified     Boolean     @default(false)
+  emailSent    Boolean     @default(false)
+  whatsappSent Boolean     @default(false)
+  createdAt    DateTime    @default(now())
   screenshot   Screenshot? @relation(fields: [screenshotId], references: [id], onDelete: Cascade)
   user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, remindAt])
+  @@index([completed, remindAt])
 }

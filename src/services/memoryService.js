@@ -1,35 +1,30 @@
 import { prisma } from "@/lib/prisma";
-import { supabase } from "@/lib/supabase";
+import { attachSignedImageUrls } from "@/lib/storage";
 
-export async function getUserMemories(userId) {
+/**
+ * All of a user's memories, newest first, with signed image URLs.
+ * Pass `take` to limit the number returned.
+ */
+export async function getUserMemories(userId, { take } = {}) {
   const memories = await prisma.screenshot.findMany({
-  where: {
-    userId,
-  },
-  include: {
-    extractedInformation: true,
-  },
-  orderBy: {
-    createdAt: "desc",
-  },
-});
+    where: { userId },
+    include: { extractedInformation: true },
+    orderBy: { createdAt: "desc" },
+    ...(take ? { take } : {}),
+  });
 
-  const memoriesWithUrls = await Promise.all(
-    memories.map(async (memory) => {
-      const { data, error } = await supabase.storage
-        .from("memory-images")
-        .createSignedUrl(memory.fileName, 60 * 60);
+  return attachSignedImageUrls(memories);
+}
 
-      if (error) {
-        console.error("Signed URL error:", error);
-      }
+/**
+ * A user's memories in one category, newest first, with signed image URLs.
+ */
+export async function getMemoriesByCategory(userId, category) {
+  const memories = await prisma.screenshot.findMany({
+    where: { userId, category },
+    include: { extractedInformation: true },
+    orderBy: { createdAt: "desc" },
+  });
 
-      return {
-        ...memory,
-        imageUrl: data?.signedUrl || null,
-      };
-    })
-  );
-
-  return memoriesWithUrls;
+  return attachSignedImageUrls(memories);
 }

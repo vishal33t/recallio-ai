@@ -38,8 +38,13 @@ export async function sendReminderWhatsApp({
     timeStyle: "short",
   });
 
+  // Graph API version is configurable because Meta retires old versions.
+  const apiVersion = process.env.WHATSAPP_API_VERSION || "v23.0";
+  const templateName =
+    process.env.WHATSAPP_TEMPLATE_NAME || "memoryvault_reminder";
+
   const url =
-    `https://graph.facebook.com/vXX.X/` +
+    `https://graph.facebook.com/${apiVersion}/` +
     `${phoneNumberId}/messages`;
 
   const payload = {
@@ -50,7 +55,7 @@ export async function sendReminderWhatsApp({
     type: "template",
 
     template: {
-      name: "memoryvault_reminder",
+      name: templateName,
 
       language: {
         code: "en_US",
@@ -63,7 +68,7 @@ export async function sendReminderWhatsApp({
           parameters: [
             {
               type: "text",
-              text: title || "MemoryVault Reminder",
+              text: title || "Recallio reminder",
             },
             {
               type: "text",
@@ -79,9 +84,8 @@ export async function sendReminderWhatsApp({
     },
   };
 
-  console.log(
-    `Sending WhatsApp reminder to: ${cleanPhone}`
-  );
+  // Never log full phone numbers.
+  console.log(`Sending WhatsApp reminder to ***${cleanPhone.slice(-4)}`);
 
   try {
     const response = await axios.post(

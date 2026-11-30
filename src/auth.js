@@ -16,9 +16,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return null;
         }
 
-        const user = await prisma.user.findUnique({
+        const email = String(credentials.email).trim();
+
+        const user = await prisma.user.findFirst({
           where: {
-            email: credentials.email,
+            email: { equals: email, mode: "insensitive" },
           },
         });
 
