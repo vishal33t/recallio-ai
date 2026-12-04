@@ -10,7 +10,7 @@ import { processMemory, STORAGE_BUCKET } from "@/services/processingService";
 export const maxDuration = 60;
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
-const MAX_UPLOADS_PER_MINUTE = 10;
+const MAX_UPLOADS_PER_MINUTE = 40;
 
 /**
  * Detect the real image type from the file's first bytes.

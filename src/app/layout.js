@@ -1,5 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import { APP_NAME, APP_TAGLINE, APP_DESCRIPTION } from "@/lib/brand";
+import OpeningIntro from "@/components/OpeningIntro";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,6 +27,7 @@ export default function RootLayout({ children }) {
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <OpeningIntro />
         {children}
       </body>
     </html>
