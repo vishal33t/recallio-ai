@@ -7,50 +7,46 @@ import BrandMark from "@/components/BrandMark";
 
 export default function MemoryVaultSplash() {
   const router = useRouter();
-  const [visible, setVisible] = useState(false);
-  const [leaving, setLeaving] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [navigating, setNavigating] = useState(false);
 
   useEffect(() => {
-    setVisible(true);
+    router.prefetch("/login");
 
     const start = Date.now();
-    const duration = 2600;
+    const duration = 1200;
 
+    let rafId;
     const tick = () => {
       const elapsed = Date.now() - start;
       const pct = Math.min((elapsed / duration) * 100, 100);
       setProgress(pct);
-      if (pct < 100) requestAnimationFrame(tick);
+      if (pct < 100) {
+        rafId = requestAnimationFrame(tick);
+      }
     };
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
 
     const timer = setTimeout(() => {
       enterApp();
-    }, 2800);
+    }, 1300);
 
-    return () => clearTimeout(timer);
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function enterApp() {
-    setLeaving(true);
-    setTimeout(() => {
-      router.push("/entry");
-    }, 450);
+    if (navigating) return;
+    setNavigating(true);
+    router.push("/login");
   }
 
   return (
-    <main
-      className={`bg-paper-grid relative flex min-h-screen items-center justify-center overflow-hidden p-6 transition-opacity duration-500 ${
-        leaving ? "opacity-0" : "opacity-100"
-      }`}
-    >
-      <div
-        className={`relative z-10 w-full max-w-md rounded-xl border border-[#141413] bg-white p-8 shadow-[8px_8px_0px_#141413] transition-all duration-700 ${
-          visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-        }`}
-      >
+    <main className="bg-paper-grid relative flex min-h-screen items-center justify-center overflow-hidden p-6">
+      <div className="relative z-10 w-full max-w-md rounded-xl border border-[#141413] bg-white p-8 shadow-[8px_8px_0px_#141413]">
         <div className="flex items-center justify-between border-b border-[#E0DDD4] pb-5">
           <div className="flex items-center gap-3">
             <BrandMark size={32} />
@@ -76,7 +72,7 @@ export default function MemoryVaultSplash() {
         {/* Progress Track */}
         <div className="mt-6">
           <div className="mb-1.5 flex justify-between font-mono text-[10px] text-[#63625C]">
-            <span>BOOTING WORKSPACE</span>
+            <span>{navigating ? "OPENING WORKSPACE…" : "BOOTING WORKSPACE"}</span>
             <span>{Math.round(progress)}%</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#ECE9E1]">
@@ -92,7 +88,7 @@ export default function MemoryVaultSplash() {
           onClick={enterApp}
           className="mt-7 w-full rounded-md bg-[#141413] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#F4F2ED] transition hover:bg-[#E04F26]"
         >
-          Enter {APP_NAME} →
+          {navigating ? "Opening…" : `Enter ${APP_NAME} →`}
         </button>
       </div>
     </main>

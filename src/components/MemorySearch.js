@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Search, ArrowUpRight, Sparkles, Image as ImageIcon } from "lucide-react";
+import DeleteMemoryButton from "@/components/DeleteMemoryButton";
 
 const CATEGORIES = [
   { value: "all", label: "All Categories" },
@@ -500,9 +501,20 @@ export default function MemorySearch({ initialMemories }) {
                     </p>
                   )}
 
-                  <p className="mt-3 border-t border-[#F4F2ED] pt-2 font-mono text-[10px] text-[#8E8C84]">
-                    {formatDate(memory.createdAt)}
-                  </p>
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#F4F2ED] pt-2.5">
+                    <span className="font-mono text-[10px] text-[#8E8C84]">
+                      {formatDate(memory.createdAt)}
+                    </span>
+                    <DeleteMemoryButton
+                      memoryId={memory.id}
+                      compact
+                      onDeleted={(deletedId) =>
+                        setMemories((prev) =>
+                          prev.filter((item) => item.id !== deletedId)
+                        )
+                      }
+                    />
+                  </div>
                 </div>
               </Link>
             ))}

@@ -148,19 +148,19 @@ export default function ProfileForm({
   return (
     <div className="space-y-6">
       {/* Personal Information */}
-      <div className="rounded-2xl border bg-white p-8 shadow-sm">
-        <div className="mb-8 flex items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-200 text-xl font-bold">
+      <div className="rounded-xl border border-[#DDD9D0] bg-white p-6">
+        <div className="mb-6 flex items-center gap-4 border-b border-[#E0DDD4] pb-5">
+          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#141413] font-mono text-lg font-bold text-[#F4F2ED]">
             {name?.charAt(0)?.toUpperCase() || "U"}
           </div>
 
           <div>
-            <h2 className="text-lg font-semibold">
+            <h2 className="text-base font-semibold text-[#141413]">
               {name || "User"}
             </h2>
 
-            <p className="text-sm text-gray-500">
-              MemoryVault Account
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[#63625C]">
+              Recallio Account
             </p>
           </div>
         </div>
@@ -243,7 +243,7 @@ export default function ProfileForm({
           <button
             type="submit"
             disabled={savingProfile}
-            className="rounded-lg bg-black px-6 py-3 text-sm font-medium text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md bg-[#141413] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#F4F2ED] transition hover:bg-[#E04F26] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {savingProfile
               ? "Saving..."
@@ -253,14 +253,14 @@ export default function ProfileForm({
       </div>
 
       {/* Security */}
-      <div className="rounded-2xl border bg-white p-8 shadow-sm">
+      <div className="rounded-xl border border-[#DDD9D0] bg-white p-6">
         <div className="mb-6">
-          <h2 className="text-xl font-semibold">
+          <h2 className="text-lg font-bold text-[#141413]">
             Security
           </h2>
 
-          <p className="mt-1 text-sm text-gray-500">
-            Change your MemoryVault account password.
+          <p className="mt-1 text-xs text-[#63625C]">
+            Change your Recallio account password.
           </p>
         </div>
 
@@ -355,7 +355,7 @@ export default function ProfileForm({
           <button
             type="submit"
             disabled={changingPassword}
-            className="rounded-lg bg-black px-6 py-3 text-sm font-medium text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md bg-[#141413] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#F4F2ED] transition hover:bg-[#E04F26] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {changingPassword
               ? "Changing Password..."

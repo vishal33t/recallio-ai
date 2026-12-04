@@ -87,7 +87,7 @@ export async function PATCH(request) {
       !ALLOWED_RETENTION_DAYS.includes(Number(body.autoDeleteDays))
     ) {
       return NextResponse.json(
-        { message: "Retention days must be 3, 10, 20, or 30." },
+        { message: "Retention days must be 7, 30, 90, or 180." },
         { status: 400 }
       );
     }

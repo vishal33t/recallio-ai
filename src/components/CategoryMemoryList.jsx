@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   Building2,
   Briefcase,
@@ -12,6 +13,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { APP_NAME } from "@/lib/brand";
+import DeleteMemoryButton from "@/components/DeleteMemoryButton";
 
 const statusStyles = {
   processed: "bg-[#0F766E]/10 text-[#0F766E]",
@@ -21,10 +23,12 @@ const statusStyles = {
 };
 
 export default function CategoryMemoryList({
-  memories = [],
+  memories: initialMemories = [],
   title,
   description,
 }) {
+  const [memories, setMemories] = useState(initialMemories);
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -180,17 +184,28 @@ export default function CategoryMemoryList({
                   </div>
 
                   {/* Footer */}
-                  <div className="mt-5 flex items-center justify-between border-t border-[#F4F2ED] pt-3">
+                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#F4F2ED] pt-3">
                     <span
                       className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${statusClass}`}
                     >
                       {memory.status}
                     </span>
 
-                    <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-[#141413] group-hover:text-[#E04F26]">
-                      INSPECT
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <DeleteMemoryButton
+                        memoryId={memory.id}
+                        compact
+                        onDeleted={(deletedId) =>
+                          setMemories((prev) =>
+                            prev.filter((item) => item.id !== deletedId)
+                          )
+                        }
+                      />
+                      <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-[#141413] group-hover:text-[#E04F26]">
+                        INSPECT
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
                   </div>
                 </div>
               </Link>

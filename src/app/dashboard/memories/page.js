@@ -1,17 +1,32 @@
+import { after } from "next/server";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { getUserMemories } from "@/services/memoryService";
+import {
+  cleanupExpiredMemoriesForUser,
+  getUserRetentionSettings,
+} from "@/services/cleanupService";
 import Link from "next/link";
 import DashboardSidebar from "@/components/DashboardSidebar";
 import DashboardHeader from "@/components/DashboardHeader";
 import MemorySearch from "@/components/MemorySearch";
+import AutoDeleteControl from "@/components/AutoDeleteControl";
 import { Plus } from "lucide-react";
 
 export default async function MemoriesPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
-  const memories = await getUserMemories(session.user.id);
+  after(() =>
+    cleanupExpiredMemoriesForUser(session.user.id).catch((err) =>
+      console.error("Background retention cleanup error:", err?.message)
+    )
+  );
+
+  const [memories, retention] = await Promise.all([
+    getUserMemories(session.user.id),
+    getUserRetentionSettings(session.user.id),
+  ]);
 
   return (
     <div className="flex min-h-screen bg-[#F4F2ED]">
@@ -24,8 +39,8 @@ export default async function MemoriesPage() {
         />
 
         <main className="flex-1 p-4 sm:p-6">
-          <div className="mx-auto max-w-7xl">
-            <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[#DDD9D0] pb-5 sm:flex-row sm:items-end">
+          <div className="mx-auto max-w-7xl space-y-5">
+            <div className="flex flex-col justify-between gap-4 border-b border-[#DDD9D0] pb-5 sm:flex-row sm:items-end">
               <div>
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E04F26]">
                   ARCHIVE INDEX
@@ -46,6 +61,12 @@ export default async function MemoriesPage() {
                 CAPTURE MEMORY
               </Link>
             </div>
+
+            <AutoDeleteControl
+              compact
+              initialEnabled={retention.autoDeleteExpired}
+              initialDays={retention.autoDeleteDays}
+            />
 
             <MemorySearch initialMemories={memories} />
           </div>

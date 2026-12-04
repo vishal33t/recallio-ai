@@ -4,11 +4,14 @@ import { ArrowLeft, ExternalLink, Image as ImageIcon } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { attachSignedImageUrls } from "@/lib/storage";
+import { getUserRetentionSettings } from "@/services/cleanupService";
 import DashboardSidebar from "@/components/DashboardSidebar";
 import DashboardHeader from "@/components/DashboardHeader";
 import CreateReminderButton from "@/components/CreateReminderButton";
 import EditMemoryInfo from "@/components/EditMemoryInfo";
 import CopyTextButton from "@/components/CopyTextButton";
+import DeleteMemoryButton from "@/components/DeleteMemoryButton";
+import AutoDeleteControl from "@/components/AutoDeleteControl";
 
 function formatDetailLabel(key) {
   return key
@@ -23,23 +26,27 @@ export default async function MemoryDetailsPage({ params }) {
 
   const { id } = await params;
 
-  const rawMemory = await prisma.screenshot.findFirst({
-    where: {
-      id,
-      userId: session.user.id,
-    },
-    include: {
-      extractedInformation: true,
-      reminders: {
-        orderBy: { remindAt: "asc" },
+  const [rawMemory, retention] = await Promise.all([
+    prisma.screenshot.findFirst({
+      where: {
+        id,
+        userId: session.user.id,
       },
-    },
-  });
+      include: {
+        extractedInformation: true,
+        reminders: {
+          orderBy: { remindAt: "asc" },
+        },
+      },
+    }),
+    getUserRetentionSettings(session.user.id),
+  ]);
 
   if (!rawMemory) notFound();
 
   const [memory] = await attachSignedImageUrls([rawMemory]);
   const info = memory.extractedInformation;
+  const hasDeadline = Boolean(info?.deadline);
 
   const detailEntries =
     info?.details && typeof info.details === "object"
@@ -60,14 +67,31 @@ export default async function MemoryDetailsPage({ params }) {
 
         <main className="flex-1 p-4 sm:p-6">
           <div className="mx-auto max-w-5xl">
-            {/* Back Button */}
-            <Link
-              href="/dashboard/memories"
-              className="mb-5 inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#63625C] transition hover:text-[#E04F26]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              BACK TO VAULT
-            </Link>
+            {/* Top Action Bar */}
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <Link
+                href="/dashboard/memories"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#63625C] transition hover:text-[#E04F26]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                BACK TO VAULT
+              </Link>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="rounded border border-[#DDD9D0] bg-white px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#63625C]">
+                  {hasDeadline ? "DEADLINE MEMORY" : "NO DEADLINE · MANUAL DELETE"}
+                </span>
+                <DeleteMemoryButton memoryId={memory.id} />
+              </div>
+            </div>
+
+            <div className="mb-5">
+              <AutoDeleteControl
+                compact
+                initialEnabled={retention.autoDeleteExpired}
+                initialDays={retention.autoDeleteDays}
+              />
+            </div>
 
             {/* Main Card */}
             <div className="overflow-hidden rounded-xl border border-[#DDD9D0] bg-white shadow-xs">

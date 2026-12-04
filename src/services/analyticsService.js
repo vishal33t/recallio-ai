@@ -7,29 +7,14 @@ function toUtcDateKey(date) {
 }
 
 /**
- * Compute comprehensive memory, career-skill, deadline, and AI pipeline
- * analytics for a single user.
+ * Compute analytics in-memory from already-fetched screenshots and reminders
+ * so callers like the Dashboard overview avoid duplicate database queries.
  */
-export async function getUserAnalytics(userId) {
-  const [screenshots, reminders, embeddedRows] = await Promise.all([
-    prisma.screenshot.findMany({
-      where: { userId },
-      include: { extractedInformation: true },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.reminder.findMany({
-      where: { userId },
-      orderBy: { remindAt: "asc" },
-    }),
-    prisma.$queryRaw`
-      SELECT COUNT(*)::int AS "count"
-      FROM "ExtractedInformation" AS e
-      INNER JOIN "Screenshot" AS s ON s."id" = e."screenshotId"
-      WHERE s."userId" = ${userId}
-        AND e."embedding" IS NOT NULL
-    `,
-  ]);
-
+export function computeAnalyticsFromData({
+  screenshots = [],
+  reminders = [],
+  embeddedCount = 0,
+}) {
   const now = new Date();
   const totalMemories = screenshots.length;
   const processedCount = screenshots.filter(
@@ -39,7 +24,6 @@ export async function getUserAnalytics(userId) {
     (s) => s.status === "processing" || s.status === "uploaded"
   ).length;
   const failedCount = screenshots.filter((s) => s.status === "failed").length;
-  const embeddedCount = Number(embeddedRows?.[0]?.count || 0);
 
   // Category distribution
   const categoryMap = new Map();
@@ -201,4 +185,35 @@ export async function getUserAnalytics(userId) {
     upcomingDeadlines: upcomingDeadlines.slice(0, 8),
     exportRows,
   };
+}
+
+/**
+ * Compute comprehensive memory, career-skill, deadline, and AI pipeline
+ * analytics for a single user.
+ */
+export async function getUserAnalytics(userId) {
+  const [screenshots, reminders, embeddedRows] = await Promise.all([
+    prisma.screenshot.findMany({
+      where: { userId },
+      include: { extractedInformation: true },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.reminder.findMany({
+      where: { userId },
+      orderBy: { remindAt: "asc" },
+    }),
+    prisma.$queryRaw`
+      SELECT COUNT(*)::int AS "count"
+      FROM "ExtractedInformation" AS e
+      INNER JOIN "Screenshot" AS s ON s."id" = e."screenshotId"
+      WHERE s."userId" = ${userId}
+        AND e."embedding" IS NOT NULL
+    `,
+  ]);
+
+  return computeAnalyticsFromData({
+    screenshots,
+    reminders,
+    embeddedCount: Number(embeddedRows?.[0]?.count || 0),
+  });
 }
