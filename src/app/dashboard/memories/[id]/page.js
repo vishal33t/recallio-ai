@@ -49,39 +49,39 @@ export default async function MemoryDetailsPage({ params }) {
       : [];
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-[#F4F2ED]">
       <DashboardSidebar />
 
-      <div className="flex flex-1 flex-col md:ml-64">
+      <div className="flex flex-1 flex-col md:ml-60">
         <DashboardHeader
-          title="Memory Details"
+          title="Memory Inspector"
           subtitle={info?.title || memory.fileName}
         />
 
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 sm:p-6">
           <div className="mx-auto max-w-5xl">
             {/* Back Button */}
             <Link
               href="/dashboard/memories"
-              className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 transition hover:text-gray-900"
+              className="mb-5 inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#63625C] transition hover:text-[#E04F26]"
             >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Memories
+              <ArrowLeft className="h-3.5 w-3.5" />
+              BACK TO VAULT
             </Link>
 
             {/* Main Card */}
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-[#DDD9D0] bg-white shadow-xs">
               {/* Image */}
-              <div className="border-b border-gray-200 bg-gray-100">
+              <div className="border-b border-[#E0DDD4] bg-[#ECE9E1] p-4">
                 {memory.imageUrl ? (
                   <img
                     src={memory.imageUrl}
                     alt={info?.title || "Saved memory"}
-                    className="mx-auto max-h-[560px] max-w-full object-contain"
+                    className="mx-auto max-h-[540px] max-w-full rounded-lg border border-[#DDD9D0] object-contain shadow-xs"
                   />
                 ) : (
                   <div className="flex h-64 items-center justify-center">
-                    <ImageIcon className="h-12 w-12 text-gray-300" />
+                    <ImageIcon className="h-10 w-10 text-[#9A9890]" />
                   </div>
                 )}
               </div>
@@ -89,20 +89,20 @@ export default async function MemoryDetailsPage({ params }) {
               {/* Content */}
               <div className="p-6 md:p-8">
                 {/* Header */}
-                <div className="mb-8">
-                  <div className="mb-3 flex flex-wrap items-center gap-2.5">
+                <div className="mb-8 border-b border-[#F4F2ED] pb-6">
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
                     {memory.category && (
-                      <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold capitalize text-indigo-700 ring-1 ring-inset ring-indigo-200">
+                      <span className="rounded border border-[#E0DDD4] bg-[#F4F2ED] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#141413]">
                         {memory.category}
                       </span>
                     )}
 
-                    <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium capitalize text-gray-600">
+                    <span className="rounded bg-[#0F766E]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#0F766E]">
                       {memory.status}
                     </span>
 
-                    <span className="text-xs text-gray-400">
-                      Saved{" "}
+                    <span className="font-mono text-[11px] text-[#8E8C84]">
+                      CAPTURED{" "}
                       {new Date(memory.createdAt).toLocaleDateString("en-IN", {
                         day: "numeric",
                         month: "short",
@@ -111,7 +111,7 @@ export default async function MemoryDetailsPage({ params }) {
                     </span>
                   </div>
 
-                  <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+                  <h1 className="text-2xl font-bold tracking-tight text-[#141413] sm:text-3xl">
                     {info?.title || "Untitled Memory"}
                   </h1>
                 </div>
@@ -119,20 +119,22 @@ export default async function MemoryDetailsPage({ params }) {
                 {/* Summary */}
                 {info?.summary && (
                   <section className="mb-8">
-                    <h2 className="mb-2 text-base font-semibold text-gray-900">
-                      Summary
+                    <h2 className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-[#63625C]">
+                      AI Summary
                     </h2>
-                    <p className="leading-7 text-gray-600">{info.summary}</p>
+                    <p className="text-sm leading-7 text-[#141413]">
+                      {info.summary}
+                    </p>
                   </section>
                 )}
 
                 {/* Information Grid */}
                 <section className="mb-8">
-                  <h2 className="mb-4 text-base font-semibold text-gray-900">
-                    Extracted Information
+                  <h2 className="mb-4 font-mono text-[11px] font-semibold uppercase tracking-widest text-[#63625C]">
+                    Structured Fields
                   </h2>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-3 sm:grid-cols-2">
                     <InfoCard label="Company" value={info?.company} />
                     <InfoCard label="Role" value={info?.role} />
                     <InfoCard
@@ -167,15 +169,15 @@ export default async function MemoryDetailsPage({ params }) {
                 {/* Skills */}
                 {info?.skills?.length > 0 && (
                   <section className="mb-8">
-                    <h2 className="mb-3 text-base font-semibold text-gray-900">
-                      Skills &amp; Tags
+                    <h2 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-widest text-[#63625C]">
+                      Skills &amp; Keywords
                     </h2>
 
                     <div className="flex flex-wrap gap-2">
                       {info.skills.map((skill, index) => (
                         <span
                           key={`${skill}-${index}`}
-                          className="rounded-lg bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700"
+                          className="rounded-md border border-[#E0DDD4] bg-[#F4F2ED] px-2.5 py-1 font-mono text-xs font-medium text-[#141413]"
                         >
                           {skill}
                         </span>
@@ -208,38 +210,36 @@ export default async function MemoryDetailsPage({ params }) {
                 </div>
 
                 {/* Reminders */}
-                <section className="mb-8 rounded-2xl border border-gray-200 bg-gray-50/50 p-6">
+                <section className="mb-8 rounded-xl border border-[#DDD9D0] bg-[#F4F2ED]/50 p-5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-base font-semibold text-gray-900">
+                      <h2 className="text-sm font-semibold text-[#141413]">
                         Reminders
                       </h2>
-                      <p className="mt-0.5 text-sm text-gray-500">
-                        Stay on top of this memory.
+                      <p className="mt-0.5 text-xs text-[#63625C]">
+                        Automated &amp; manual deadline alerts.
                       </p>
                     </div>
                   </div>
 
                   {memory.reminders?.length > 0 ? (
-                    <div className="mt-4 space-y-3">
+                    <div className="mt-4 space-y-2.5">
                       {memory.reminders.map((reminder) => (
                         <div
                           key={reminder.id}
-                          className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4"
+                          className="flex items-center justify-between rounded-lg border border-[#DDD9D0] bg-white p-3.5"
                         >
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <p className="font-medium text-gray-900">
+                              <p className="text-sm font-medium text-[#141413]">
                                 {reminder.title}
                               </p>
-                              <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
-                                {reminder.type === "automatic"
-                                  ? "Automatic"
-                                  : "Manual"}
+                              <span className="rounded bg-[#ECE9E1] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#63625C]">
+                                {reminder.type}
                               </span>
                             </div>
 
-                            <p className="mt-1 text-sm text-gray-500">
+                            <p className="mt-1 font-mono text-[11px] text-[#63625C]">
                               {new Date(reminder.remindAt).toLocaleString(
                                 "en-IN",
                                 {
@@ -251,21 +251,21 @@ export default async function MemoryDetailsPage({ params }) {
                           </div>
 
                           <span
-                            className={`text-xs font-semibold ${
+                            className={`font-mono text-[10px] font-semibold uppercase ${
                               reminder.completed
-                                ? "text-gray-400"
-                                : "text-emerald-600"
+                                ? "text-[#8E8C84]"
+                                : "text-[#0F766E]"
                             }`}
                           >
-                            {reminder.completed ? "Completed" : "Upcoming"}
+                            {reminder.completed ? "COMPLETED" : "UPCOMING"}
                           </span>
                         </div>
                       ))}
                     </div>
                   ) : (
                     <div className="mt-4">
-                      <p className="mb-4 text-sm text-gray-500">
-                        No reminder has been created for this memory.
+                      <p className="mb-3 text-xs text-[#63625C]">
+                        No reminder scheduled for this memory.
                       </p>
                       <CreateReminderButton
                         screenshotId={memory.id}
@@ -280,8 +280,8 @@ export default async function MemoryDetailsPage({ params }) {
                 {/* OCR Text */}
                 <section>
                   <div className="mb-3 flex items-center justify-between">
-                    <h2 className="text-base font-semibold text-gray-900">
-                      Extracted Text
+                    <h2 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[#63625C]">
+                      Raw Extracted Text
                     </h2>
                     <CopyTextButton
                       text={memory.extractedText}
@@ -289,8 +289,8 @@ export default async function MemoryDetailsPage({ params }) {
                     />
                   </div>
 
-                  <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-                    <p className="whitespace-pre-wrap text-sm leading-6 text-gray-600">
+                  <div className="rounded-lg border border-[#E0DDD4] bg-[#F4F2ED]/60 p-4">
+                    <p className="whitespace-pre-wrap font-mono text-xs leading-6 text-[#63625C]">
                       {memory.extractedText || "No text extracted."}
                     </p>
                   </div>
@@ -306,11 +306,13 @@ export default async function MemoryDetailsPage({ params }) {
 
 function InfoCard({ label, value, isUrl = false }) {
   const showLink =
-    isUrl && value && (value.startsWith("http://") || value.startsWith("https://"));
+    isUrl &&
+    value &&
+    (value.startsWith("http://") || value.startsWith("https://"));
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-gray-50/40 p-4">
-      <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-400">
+    <div className="rounded-lg border border-[#E0DDD4] bg-[#F4F2ED]/40 p-3.5">
+      <p className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8E8C84]">
         {label}
       </p>
 
@@ -319,13 +321,13 @@ function InfoCard({ label, value, isUrl = false }) {
           href={value}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 break-all font-medium text-indigo-600 hover:underline"
+          className="inline-flex items-center gap-1 break-all text-sm font-medium text-[#E04F26] hover:underline"
         >
           {value}
           <ExternalLink className="h-3.5 w-3.5 shrink-0" />
         </a>
       ) : (
-        <p className="font-medium text-gray-900">
+        <p className="text-sm font-medium text-[#141413]">
           {value || "Not available"}
         </p>
       )}

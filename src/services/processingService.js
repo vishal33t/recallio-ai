@@ -47,6 +47,39 @@ export function buildSearchableText(result) {
     .join(" ");
 }
 
+function detectFallbackCategory(text) {
+  const lower = text.toLowerCase();
+  if (/\binternship\b|\bintern\b|\bstipend\b/.test(lower)) return "internship";
+  if (/\bhiring\b|\bjob\b|\bapply now\b|\bsalary\b|\bdeveloper\b|\bengineer\b/.test(lower)) return "job";
+  if (/\bcourse\b|\bbootcamp\b|\bcurriculum\b|\bcertificate\b|\benroll\b/.test(lower)) return "course";
+  if (/\bevent\b|\bwebinar\b|\bworkshop\b|\bhackathon\b|\bconference\b/.test(lower)) return "event";
+  if (/\bprice\b|\bdiscount\b|\bbuy\b|\bshop\b/.test(lower)) return "product";
+  return "other";
+}
+
+function buildFallbackExtraction(text) {
+  const cleanLines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length >= 3);
+  const title = cleanLines[0]?.slice(0, 140) || "Saved Screenshot";
+  const summary = cleanLines.slice(0, 3).join(" ").slice(0, 400) || null;
+  const urlMatch = text.match(/https?:\/\/[^\s]+/i);
+
+  return {
+    category: detectFallbackCategory(text),
+    title,
+    summary,
+    company: null,
+    role: null,
+    deadline: null,
+    location: null,
+    skills: [],
+    details: urlMatch ? { url: urlMatch[0].slice(0, 500) } : null,
+    extractedText: text.slice(0, 20000),
+  };
+}
+
 function toUserMessage(error) {
   const message = String(error?.message || "");
 
@@ -141,8 +174,16 @@ export async function processMemory(memoryId, userId) {
         throw new Error("No readable text was found in this screenshot.");
       }
 
-      result = await analyzeText(text);
-      result.extractedText = text;
+      try {
+        result = await analyzeText(text);
+        result.extractedText = text;
+      } catch (textAiError) {
+        console.error(
+          `[process ${memory.id}] Gemini text fallback failed, saving heuristic OCR extraction:`,
+          textAiError?.message
+        );
+        result = buildFallbackExtraction(text);
+      }
     }
 
     // 3. Validate dates. Never schedule reminders from implausible dates.

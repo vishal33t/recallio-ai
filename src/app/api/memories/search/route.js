@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { attachSignedImageUrls } from "@/lib/storage";
 
 export async function GET(request) {
   try {
@@ -100,9 +101,11 @@ export async function GET(request) {
       },
     });
 
+    const signedMemories = await attachSignedImageUrls(memories);
+
     return NextResponse.json({
       success: true,
-      memories,
+      memories: signedMemories,
     });
 
   } catch (error) {

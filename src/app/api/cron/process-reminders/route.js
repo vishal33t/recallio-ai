@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendReminderEmail } from "@/lib/email";
 import { sendReminderWhatsApp } from "@/lib/whatsapp";
+import { cleanupAllExpiredMemories } from "@/services/cleanupService";
 
 export async function GET(request) {
   try {
@@ -197,7 +198,12 @@ export async function GET(request) {
     }
 
     // ---------------------------------------
-    // 4. Return processing result
+    // 4. Auto-delete expired deadline memories
+    // ---------------------------------------
+    const retentionCleanup = await cleanupAllExpiredMemories();
+
+    // ---------------------------------------
+    // 5. Return processing result
     // ---------------------------------------
 
     return NextResponse.json({
@@ -205,6 +211,7 @@ export async function GET(request) {
       processed: reminders.length,
       processedAt: now.toISOString(),
       results,
+      retentionCleanup,
     });
   } catch (error) {
     console.error(

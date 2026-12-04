@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Zap, Sparkles, Search, Bell } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
+import BrandMark from "@/components/BrandMark";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -53,177 +54,131 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="grid min-h-screen lg:grid-cols-2">
-      {/* Left Brand Panel */}
-      <div className="hidden flex-col justify-between bg-gray-950 p-12 text-white lg:flex">
+    <main className="bg-paper-grid flex min-h-screen flex-col justify-between p-4 sm:p-8">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between border-b border-[#DDD9D0] pb-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600">
-            <Zap className="h-5 w-5 text-white" strokeWidth={2.5} />
-          </div>
-          <span className="text-xl font-bold tracking-tight">{APP_NAME}</span>
+          <BrandMark size={24} />
+          <span className="text-base font-bold tracking-tight text-[#141413]">
+            {APP_NAME}
+          </span>
         </div>
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#63625C]">
+          PERSONAL MEMORY ENGINE · V1
+        </span>
+      </header>
 
-        <div className="max-w-md space-y-6">
-          <h1 className="text-4xl font-bold leading-tight tracking-tight">
-            {APP_TAGLINE}
-          </h1>
-          <p className="text-base text-gray-400">
-            Build your personal AI memory vault. Upload screenshots and let{" "}
-            {APP_NAME} organize, extract, and remind you automatically.
-          </p>
-
-          <div className="space-y-4 pt-4">
-            <div className="flex items-start gap-3">
-              <div className="rounded-lg bg-indigo-500/10 p-2 text-indigo-400">
-                <Sparkles className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-white">
-                  Smart Categorization
-                </p>
-                <p className="text-xs text-gray-400">
-                  Jobs, internships, courses, products, and events sorted automatically.
-                </p>
-              </div>
+      <div className="mx-auto my-8 w-full max-w-md">
+        <div className="overflow-hidden rounded-xl border border-[#141413] bg-white shadow-[6px_6px_0px_#141413]">
+          <div className="flex items-center justify-between bg-[#141413] px-6 py-4 text-[#F4F2ED]">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#E04F26]">
+                NEW WORKSPACE
+              </p>
+              <h1 className="mt-0.5 text-lg font-bold tracking-tight">
+                Create your {APP_NAME} account
+              </h1>
             </div>
-
-            <div className="flex items-start gap-3">
-              <div className="rounded-lg bg-indigo-500/10 p-2 text-indigo-400">
-                <Search className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-white">
-                  Hybrid Vector + Keyword Search
-                </p>
-                <p className="text-xs text-gray-400">
-                  Powered by pgvector embeddings for instant recall.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="rounded-lg bg-indigo-500/10 p-2 text-indigo-400">
-                <Bell className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-white">
-                  Never Miss Deadlines
-                </p>
-                <p className="text-xs text-gray-400">
-                  Deadlines detected in screenshots automatically schedule reminders.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <p className="text-xs text-gray-600">
-          © {new Date().getFullYear()} {APP_NAME}. All rights reserved.
-        </p>
-      </div>
-
-      {/* Right Form Panel */}
-      <div className="flex items-center justify-center bg-gray-50 p-6 sm:p-12">
-        <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
-          {/* Mobile Brand */}
-          <div className="mb-6 flex items-center gap-2 lg:hidden">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600">
-              <Zap className="h-4 w-4 text-white" strokeWidth={2.5} />
-            </div>
-            <span className="text-lg font-bold text-gray-900">{APP_NAME}</span>
+            <BrandMark size={26} dark />
           </div>
 
-          <h2 className="text-2xl font-bold text-gray-900">
-            Create your account
-          </h2>
-          <p className="mt-1.5 text-sm text-gray-500">
-            Start building your personal AI memory vault.
-          </p>
+          <div className="p-6">
+            <p className="text-xs leading-relaxed text-[#63625C]">
+              {APP_TAGLINE} Turn screenshots into structured career data, skills
+              analytics, and searchable notes.
+            </p>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div>
-              <label
-                htmlFor="name"
-                className="mb-1.5 block text-sm font-medium text-gray-700"
-              >
-                Full name
-              </label>
-              <input
-                id="name"
-                name="name"
-                required
-                placeholder="Jane Doe"
-                value={form.name}
-                onChange={handleChange}
-                className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="email"
-                className="mb-1.5 block text-sm font-medium text-gray-700"
-              >
-                Email
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                placeholder="you@example.com"
-                value={form.email}
-                onChange={handleChange}
-                className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="password"
-                className="mb-1.5 block text-sm font-medium text-gray-700"
-              >
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                minLength={6}
-                placeholder="At least 6 characters"
-                value={form.password}
-                onChange={handleChange}
-                className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
-
-            {error && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
-                {error}
+            <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+              <div>
+                <label
+                  htmlFor="name"
+                  className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]"
+                >
+                  Full Name
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  required
+                  placeholder="Jane Doe"
+                  value={form.name}
+                  onChange={handleChange}
+                  className="w-full rounded-md border border-[#DDD9D0] bg-[#F4F2ED]/40 px-3.5 py-2.5 text-sm text-[#141413] outline-none transition placeholder:text-[#9A9890] focus:border-[#E04F26] focus:bg-white"
+                />
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
-            >
-              {loading ? "Creating account..." : "Create account"}
-            </button>
-          </form>
+              <div>
+                <label
+                  htmlFor="email"
+                  className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]"
+                >
+                  Email Address
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="you@example.com"
+                  value={form.email}
+                  onChange={handleChange}
+                  className="w-full rounded-md border border-[#DDD9D0] bg-[#F4F2ED]/40 px-3.5 py-2.5 text-sm text-[#141413] outline-none transition placeholder:text-[#9A9890] focus:border-[#E04F26] focus:bg-white"
+                />
+              </div>
 
-          <p className="mt-6 text-center text-sm text-gray-500">
-            Already have an account?{" "}
-            <Link
-              href="/login"
-              className="font-semibold text-indigo-600 hover:text-indigo-700"
-            >
-              Sign in
-            </Link>
-          </p>
+              <div>
+                <label
+                  htmlFor="password"
+                  className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]"
+                >
+                  Password
+                </label>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  required
+                  minLength={6}
+                  placeholder="At least 6 characters"
+                  value={form.password}
+                  onChange={handleChange}
+                  className="w-full rounded-md border border-[#DDD9D0] bg-[#F4F2ED]/40 px-3.5 py-2.5 text-sm text-[#141413] outline-none transition placeholder:text-[#9A9890] focus:border-[#E04F26] focus:bg-white"
+                />
+              </div>
+
+              {error && (
+                <div className="rounded-md border border-[#C8372D]/30 bg-[#C8372D]/10 px-3.5 py-2.5 text-xs font-medium text-[#C8372D]">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex w-full items-center justify-center gap-2 rounded-md bg-[#E04F26] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#141413] disabled:opacity-50"
+              >
+                <span>{loading ? "Creating…" : "Create Account"}</span>
+                {!loading && <ArrowRight className="h-3.5 w-3.5" />}
+              </button>
+            </form>
+
+            <div className="mt-6 flex items-center justify-between border-t border-[#E0DDD4] pt-4 text-xs text-[#63625C]">
+              <span>Already registered?</span>
+              <Link
+                href="/login"
+                className="font-mono font-semibold text-[#141413] underline decoration-[#E04F26] underline-offset-4 hover:text-[#E04F26]"
+              >
+                SIGN IN →
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
+
+      <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 border-t border-[#DDD9D0] pt-4 font-mono text-[10px] uppercase tracking-wider text-[#63625C]">
+        <span>VISION AI + TESSERACT OCR</span>
+        <span>PGVECTOR SEMANTIC RAG</span>
+        <span>AUTO DEADLINE REMINDERS</span>
+      </footer>
     </main>
   );
 }

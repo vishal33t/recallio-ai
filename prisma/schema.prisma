@@ -9,14 +9,16 @@ datasource db {
 }
 
 model User {
-  id           String       @id @default(cuid())
-  name         String?
-  email        String       @unique
-  createdAt    DateTime     @default(now())
-  passwordHash String
-  phoneNumber  String?
-  reminders    Reminder[]
-  screenshots  Screenshot[]
+  id                String       @id @default(cuid())
+  name              String?
+  email             String       @unique
+  createdAt         DateTime     @default(now())
+  passwordHash      String
+  phoneNumber       String?
+  autoDeleteExpired Boolean      @default(false)
+  autoDeleteDays    Int          @default(30)
+  reminders         Reminder[]
+  screenshots       Screenshot[]
 }
 
 model Screenshot {

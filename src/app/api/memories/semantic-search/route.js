@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { attachSignedImageUrls } from "@/lib/storage";
 import { generateEmbedding } from "@/services/embeddingService";
 
 export async function GET(request) {
@@ -114,11 +115,8 @@ export async function GET(request) {
       `;
     }
 
-    return NextResponse.json({
-      success: true,
-      query,
-      count: memories.length,
-      memories: memories.map((memory) => ({
+    const signedMemories = await attachSignedImageUrls(
+      memories.map((memory) => ({
         id: memory.id,
         userId: memory.userId,
         imageUrl: memory.imageUrl,
@@ -138,7 +136,14 @@ export async function GET(request) {
           skills: memory.skills,
         },
         distance: Number(memory.distance),
-      })),
+      }))
+    );
+
+    return NextResponse.json({
+      success: true,
+      query,
+      count: signedMemories.length,
+      memories: signedMemories,
     });
   } catch (error) {
     console.error("Semantic search error:", error);

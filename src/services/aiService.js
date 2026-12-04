@@ -1,6 +1,19 @@
 import { gemini } from "@/lib/gemini";
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.6-flash";
+const DEFAULT_MODEL_CHAIN = [
+  process.env.GEMINI_MODEL,
+  "gemini-flash-latest",
+  "gemini-flash-lite-latest",
+  "gemini-3.8-flash",
+  "gemini-3.6-flash",
+  "gemini-3.1-flash-lite",
+];
+
+function getModelCandidates() {
+  return Array.from(
+    new Set(DEFAULT_MODEL_CHAIN.map((m) => m?.trim()).filter(Boolean))
+  );
+}
 
 export const MEMORY_CATEGORIES = [
   "job",
@@ -95,25 +108,38 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function isRetryable(error) {
+function shouldFailover(error) {
   const status = Number(error?.status ?? error?.code);
-  return [429, 500, 503, 504].includes(status);
+  return [404, 429, 500, 503, 504].includes(status) || !status;
 }
 
-async function withRetry(task, { retries = 2, baseDelayMs = 2000 } = {}) {
+/**
+ * Call Gemini across an ordered fallback chain of flash models so temporary
+ * high-demand 503/504 errors on one model fail over in seconds rather than
+ * blocking the upload pipeline.
+ */
+export async function generateWithFallback(requestConfig) {
+  const models = getModelCandidates();
   let lastError;
 
-  for (let attempt = 0; attempt <= retries; attempt++) {
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
     try {
-      return await task();
+      return await gemini.models.generateContent({
+        ...requestConfig,
+        model,
+      });
     } catch (error) {
       lastError = error;
+      console.warn(
+        `[aiService] Model ${model} failed (${error?.status || "network"}): ${error?.message}`
+      );
 
-      if (attempt === retries || !isRetryable(error)) {
-        break;
+      if (i < models.length - 1 && shouldFailover(error)) {
+        await sleep(400);
+        continue;
       }
-
-      await sleep(baseDelayMs * 2 ** attempt);
+      break;
     }
   }
 
@@ -192,32 +218,29 @@ function parseJson(response) {
  * Performs OCR, categorization and structured extraction in one call.
  */
 export async function analyzeImage({ buffer, mimeType }) {
-  const response = await withRetry(() =>
-    gemini.models.generateContent({
-      model: MODEL,
-      contents: [
-        {
-          role: "user",
-          parts: [
-            {
-              inlineData: {
-                mimeType,
-                data: buffer.toString("base64"),
-              },
+  const response = await generateWithFallback({
+    contents: [
+      {
+        role: "user",
+        parts: [
+          {
+            inlineData: {
+              mimeType,
+              data: buffer.toString("base64"),
             },
-            {
-              text: `${INSTRUCTIONS}
+          },
+          {
+            text: `${INSTRUCTIONS}
 Also return "extractedText": all readable text in the screenshot, transcribed faithfully in reading order.`,
-            },
-          ],
-        },
-      ],
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: imageSchema,
+          },
+        ],
       },
-    })
-  );
+    ],
+    config: {
+      responseMimeType: "application/json",
+      responseSchema: imageSchema,
+    },
+  });
 
   return normalizeResult(parseJson(response));
 }
@@ -226,20 +249,17 @@ Also return "extractedText": all readable text in the screenshot, transcribed fa
  * Analyze already-extracted text (used by the OCR fallback path).
  */
 export async function analyzeText(text) {
-  const response = await withRetry(() =>
-    gemini.models.generateContent({
-      model: MODEL,
-      contents: `${INSTRUCTIONS}
+  const response = await generateWithFallback({
+    contents: `${INSTRUCTIONS}
 
 CONTENT:
 
 ${text.slice(0, 20000)}`,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: textSchema,
-      },
-    })
-  );
+    config: {
+      responseMimeType: "application/json",
+      responseSchema: textSchema,
+    },
+  });
 
   return normalizeResult(parseJson(response));
 }

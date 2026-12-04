@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Search, ArrowUpRight, Sparkles, Image as ImageIcon } from "lucide-react";
 
 const CATEGORIES = [
   { value: "all", label: "All Categories" },
@@ -302,22 +303,20 @@ export default function MemorySearch({ initialMemories }) {
       {/* Search Controls */}
       <div className="mb-8 space-y-4">
         {/* Search Input and Category */}
-        <div className="flex flex-col gap-4 md:flex-row">
+        <div className="flex flex-col gap-3 md:flex-row">
           <div className="relative flex-1">
-            <span
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+            <Search
+              className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9A9890]"
               aria-hidden="true"
-            >
-              🔍
-            </span>
+            />
 
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search your saved memories..."
+              placeholder="Search titles, extracted text, companies, or meaning..."
               aria-label="Search memories"
-              className="w-full rounded-xl border bg-white py-3 pl-11 pr-4 outline-none transition focus:border-black"
+              className="w-full rounded-lg border border-[#DDD9D0] bg-white py-2.5 pl-10 pr-4 text-sm text-[#141413] outline-none transition placeholder:text-[#9A9890] focus:border-[#E04F26]"
             />
           </div>
 
@@ -325,7 +324,7 @@ export default function MemorySearch({ initialMemories }) {
             value={category}
             onChange={(event) => setCategory(event.target.value)}
             aria-label="Filter by category"
-            className="rounded-xl border bg-white px-4 py-3 outline-none focus:border-black"
+            className="rounded-lg border border-[#DDD9D0] bg-white px-3.5 py-2.5 text-sm font-medium text-[#141413] outline-none focus:border-[#E04F26]"
           >
             {CATEGORIES.map((item) => (
               <option key={item.value} value={item.value}>
@@ -337,8 +336,8 @@ export default function MemorySearch({ initialMemories }) {
 
         {/* Search Mode */}
         <div>
-          <p className="mb-2 text-sm font-medium text-gray-700">
-            Search method
+          <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#63625C]">
+            Retrieval Engine
           </p>
 
           <div className="grid gap-3 md:grid-cols-3">
@@ -348,17 +347,32 @@ export default function MemorySearch({ initialMemories }) {
                 type="button"
                 onClick={() => setSearchMode(mode.value)}
                 aria-pressed={searchMode === mode.value}
-                className={`rounded-xl border p-4 text-left transition ${
+                className={`rounded-lg border p-3.5 text-left transition ${
                   searchMode === mode.value
-                    ? "border-black bg-gray-100 ring-1 ring-black"
-                    : "border-gray-200 bg-white hover:border-gray-400"
+                    ? "border-[#141413] bg-[#181816] text-[#F4F2ED]"
+                    : "border-[#DDD9D0] bg-white text-[#141413] hover:border-[#141413]/40"
                 }`}
               >
-                <span className="block font-semibold text-gray-900">
-                  {mode.label}
+                <span className="flex items-center justify-between text-xs font-semibold">
+                  <span>{mode.label}</span>
+                  {mode.value !== "keyword" && (
+                    <Sparkles
+                      className={`h-3.5 w-3.5 ${
+                        searchMode === mode.value
+                          ? "text-[#E04F26]"
+                          : "text-[#9A9890]"
+                      }`}
+                    />
+                  )}
                 </span>
 
-                <span className="mt-1 block text-sm text-gray-500">
+                <span
+                  className={`mt-1 block text-xs ${
+                    searchMode === mode.value
+                      ? "text-[#9A9890]"
+                      : "text-[#63625C]"
+                  }`}
+                >
                   {mode.description}
                 </span>
               </button>
@@ -366,17 +380,14 @@ export default function MemorySearch({ initialMemories }) {
           </div>
 
           {searchMode === "semantic" && (
-            <p className="mt-2 text-xs text-gray-500">
-              Semantic search uses AI embeddings to find related
-              content. Results depend on which memories have
-              successfully generated embeddings.
+            <p className="mt-2 font-mono text-[11px] text-[#63625C]">
+              PGVECTOR: Uses 3072-d Gemini embeddings to match conceptual meaning.
             </p>
           )}
 
           {searchMode === "combined" && (
-            <p className="mt-2 text-xs text-gray-500">
-              Keyword results appear first, followed by additional
-              semantic matches. Duplicate memories are removed.
+            <p className="mt-2 font-mono text-[11px] text-[#63625C]">
+              HYBRID: Ranks exact keyword matches first, followed by semantic vector neighbors.
             </p>
           )}
         </div>
@@ -384,119 +395,112 @@ export default function MemorySearch({ initialMemories }) {
 
       {/* Loading */}
       {loading && (
-        <p className="mb-4 text-sm text-gray-500" role="status">
-          Searching your memories...
+        <p className="mb-4 font-mono text-xs text-[#63625C]" role="status">
+          QUERYING ARCHIVE…
         </p>
       )}
 
       {/* Error */}
       {errorMessage && !loading && (
         <div
-          className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          className="mb-6 rounded-xl border border-[#C8372D]/30 bg-[#C8372D]/10 p-4 text-sm text-[#C8372D]"
           role="alert"
         >
-          <p className="font-medium">
-            We couldn&apos;t complete your search.
-          </p>
-
-          <p className="mt-1">{errorMessage}</p>
+          <p className="font-medium">We couldn&apos;t complete your search.</p>
+          <p className="mt-1 text-xs">{errorMessage}</p>
 
           <button
             type="button"
             onClick={searchMemories}
-            className="mt-3 rounded-lg border border-red-300 px-3 py-2 font-medium hover:bg-red-100"
+            className="mt-3 rounded-md border border-[#C8372D]/40 bg-white px-3 py-1.5 font-mono text-xs font-medium text-[#C8372D] hover:bg-[#C8372D]/10"
           >
-            Try again
+            RETRY
           </button>
         </div>
       )}
 
       {/* Results Count */}
       {!loading && !errorMessage && hasSearched && (
-        <p className="mb-4 text-sm text-gray-500">
+        <p className="mb-4 font-mono text-xs uppercase tracking-wider text-[#63625C]">
           {memories.length}{" "}
-          {memories.length === 1 ? "memory" : "memories"} found
+          {memories.length === 1 ? "MEMORY" : "MEMORIES"} MATCHED
           {searchMode === "semantic" && query.trim()
-            ? " using semantic search"
+            ? " · SEMANTIC"
             : searchMode === "combined" && query.trim()
-              ? " using combined search"
+              ? " · HYBRID"
               : ""}
-          .
         </p>
       )}
 
       {/* Results */}
       {!loading && memories.length === 0 && !errorMessage ? (
-        <div className="rounded-xl border bg-white p-12 text-center">
-          <div className="text-4xl" aria-hidden="true">
-            🔍
-          </div>
+        <div className="rounded-xl border border-dashed border-[#D5D1C7] bg-white p-12 text-center">
+          <Search
+            className="mx-auto h-8 w-8 text-[#9A9890]"
+            aria-hidden="true"
+          />
 
-          <h2 className="mt-4 text-xl font-semibold">
+          <h2 className="mt-4 text-base font-semibold text-[#141413]">
             No memories found
           </h2>
 
-          <p className="mt-2 text-gray-500">
-            Try a different search term or category.
+          <p className="mt-1 text-xs text-[#63625C]">
+            Try a different search term, switch to Semantic Search, or clear the category filter.
           </p>
         </div>
       ) : (
         memories.length > 0 && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {memories.map((memory) => (
               <Link
                 key={memory.id}
                 href={`/dashboard/memories/${memory.id}`}
-                className="overflow-hidden rounded-xl border bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                className="group overflow-hidden rounded-xl border border-[#DDD9D0] bg-white transition hover:border-[#141413] hover:shadow-[0_4px_16px_rgba(20,20,19,0.06)]"
               >
                 {memory.imageUrl ? (
-                  <div className="h-64 w-full bg-gray-100">
+                  <div className="h-52 w-full overflow-hidden border-b border-[#E0DDD4] bg-[#ECE9E1]">
                     <img
                       src={memory.imageUrl}
                       alt={memory.fileName || "Saved memory"}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       loading="lazy"
                       referrerPolicy="no-referrer"
                       onError={(event) => {
-                        console.error(
-                          "Image failed to load:",
-                          memory.id,
-                          memory.imageUrl
-                        );
-
                         event.currentTarget.style.display = "none";
                       }}
                     />
                   </div>
                 ) : (
-                  <div className="flex h-64 items-center justify-center bg-gray-100 text-sm text-gray-500">
-                    Image unavailable
+                  <div className="flex h-52 items-center justify-center border-b border-[#E0DDD4] bg-[#ECE9E1]">
+                    <ImageIcon className="h-8 w-8 text-[#9A9890]" />
                   </div>
                 )}
 
-                <div className="p-5">
-                  <p className="text-xs uppercase text-gray-500">
-                    {getMemoryCategory(memory)}
-                  </p>
+                <div className="p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded border border-[#E0DDD4] bg-[#F4F2ED] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#141413]">
+                      {getMemoryCategory(memory)}
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#9A9890] transition group-hover:text-[#E04F26]" />
+                  </div>
 
-                  <h2 className="mt-2 font-semibold">
+                  <h2 className="mt-2.5 line-clamp-1 text-sm font-semibold text-[#141413] group-hover:text-[#E04F26]">
                     {getMemoryTitle(memory)}
                   </h2>
 
                   {getMemorySummary(memory) && (
-                    <p className="mt-2 line-clamp-2 text-sm text-gray-500">
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#63625C]">
                       {getMemorySummary(memory)}
                     </p>
                   )}
 
                   {memory.extractedInformation?.company && (
-                    <p className="mt-2 text-sm text-gray-600">
-                      <span className="font-medium">Company:</span>{" "}
+                    <p className="mt-2 truncate font-mono text-[11px] text-[#141413]">
                       {memory.extractedInformation.company}
                     </p>
                   )}
 
-                  <p className="mt-3 text-xs text-gray-400">
+                  <p className="mt-3 border-t border-[#F4F2ED] pt-2 font-mono text-[10px] text-[#8E8C84]">
                     {formatDate(memory.createdAt)}
                   </p>
                 </div>

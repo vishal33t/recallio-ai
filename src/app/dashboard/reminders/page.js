@@ -20,16 +20,16 @@ export default async function RemindersPage() {
   });
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-[#F4F2ED]">
       <DashboardSidebar />
 
-      <div className="flex flex-1 flex-col md:ml-64">
+      <div className="flex flex-1 flex-col md:ml-60">
         <DashboardHeader
           title="Reminders"
-          subtitle="Never miss an important deadline"
+          subtitle="Scheduled email & WhatsApp deadline alerts"
         />
 
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 sm:p-6">
           <div className="mx-auto max-w-5xl">
             <ReminderList
               initialReminders={JSON.parse(JSON.stringify(reminders))}

@@ -6,122 +6,134 @@ import { usePathname } from "next/navigation";
 import {
   Menu,
   X,
-  LayoutDashboard,
-  Brain,
+  LayoutGrid,
+  Sparkles,
+  BarChart3,
+  Layers,
+  BellRing,
   Briefcase,
   GraduationCap,
   BookOpen,
   ShoppingBag,
   CalendarDays,
-  Bell,
-  Package,
-  Upload,
-  Zap,
+  FolderClosed,
+  Plus,
 } from "lucide-react";
-import { navigationItems } from "@/lib/navigation";
+import { workspaceItems, collectionItems } from "@/lib/navigation";
 import { APP_NAME } from "@/lib/brand";
+import BrandMark from "@/components/BrandMark";
 
 const iconMap = {
-  LayoutDashboard,
-  Brain,
+  LayoutGrid,
+  Sparkles,
+  BarChart3,
+  Layers,
+  BellRing,
   Briefcase,
   GraduationCap,
   BookOpen,
   ShoppingBag,
   CalendarDays,
-  Bell,
-  Package,
+  FolderClosed,
 };
 
 export default function MobileNav() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
+  const renderGroup = (label, items) => (
+    <div className="mb-4">
+      <p className="mb-1.5 px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8E8C84]">
+        {label}
+      </p>
+      {items.map((item) => {
+        const Icon = iconMap[item.icon] || FolderClosed;
+        const isActive =
+          item.href === "/dashboard"
+            ? pathname === "/dashboard"
+            : pathname.startsWith(item.href);
+
+        return (
+          <Link
+            key={item.name}
+            href={item.href}
+            onClick={() => setOpen(false)}
+            className={`mb-0.5 flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium ${
+              isActive
+                ? "bg-white text-[#141413] ring-1 ring-[#DDD9D0]"
+                : "text-[#575650] hover:bg-[#E4E1D8]"
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <Icon
+                className={`h-4 w-4 ${
+                  isActive ? "text-[#E04F26]" : "text-[#7A7870]"
+                }`}
+              />
+              {item.name}
+            </span>
+            {item.badge && (
+              <span className="rounded bg-[#E04F26]/12 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#E04F26]">
+                {item.badge}
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </div>
+  );
+
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center justify-center rounded-lg p-2 text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 md:hidden"
+        className="inline-flex items-center justify-center rounded-md border border-[#DDD9D0] bg-white p-1.5 text-[#141413] transition hover:bg-[#ECE9E1] md:hidden"
         aria-label="Open navigation menu"
       >
-        <Menu className="h-5 w-5" />
+        <Menu className="h-4 w-4" />
       </button>
 
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
-          {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-gray-900/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#141413]/45 backdrop-blur-xs"
             onClick={() => setOpen(false)}
           />
 
-          {/* Drawer */}
-          <aside className="fixed inset-y-0 left-0 flex w-64 flex-col bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+          <aside className="fixed inset-y-0 left-0 flex w-64 flex-col border-r border-[#DDD9D0] bg-[#ECE9E1] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#DDD9D0] px-4 py-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600">
-                  <Zap className="h-4 w-4 text-white" strokeWidth={2.5} />
-                </div>
-                <span className="text-lg font-bold tracking-tight text-gray-900">
+                <BrandMark size={22} />
+                <span className="text-[15px] font-bold tracking-tight text-[#141413]">
                   {APP_NAME}
                 </span>
               </div>
-
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                className="rounded p-1 text-[#63625C] hover:bg-[#E2DFD6] hover:text-[#141413]"
                 aria-label="Close navigation menu"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <nav className="flex-1 overflow-y-auto px-3 py-4">
-              <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-widest text-gray-400">
-                Navigation
-              </p>
-
-              {navigationItems.map((item) => {
-                const Icon = iconMap[item.icon] || Package;
-                const isActive =
-                  item.href === "/dashboard"
-                    ? pathname === "/dashboard"
-                    : pathname.startsWith(item.href);
-
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className={`mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                      isActive
-                        ? "bg-indigo-50 text-indigo-700"
-                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                    }`}
-                  >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${
-                        isActive ? "text-indigo-600" : "text-gray-400"
-                      }`}
-                    />
-                    {item.name}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            <div className="border-t border-gray-100 p-4">
+            <div className="px-3 pt-4 pb-2">
               <Link
                 href="/dashboard/upload"
                 onClick={() => setOpen(false)}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+                className="flex w-full items-center justify-center gap-2 rounded-md bg-[#141413] px-3 py-2.5 text-xs font-semibold tracking-wide text-[#F4F2ED]"
               >
-                <Upload className="h-4 w-4" />
-                Upload Screenshot
+                <Plus className="h-3.5 w-3.5" />
+                CAPTURE MEMORY
               </Link>
             </div>
+
+            <nav className="flex-1 overflow-y-auto px-3 py-3">
+              {renderGroup("Workspace", workspaceItems)}
+              {renderGroup("Collections", collectionItems)}
+            </nav>
           </aside>
         </div>
       )}

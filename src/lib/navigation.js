@@ -1,14 +1,38 @@
-export const navigationItems = [
+export const workspaceItems = [
   {
-    name: "Dashboard",
+    name: "Overview",
     href: "/dashboard",
-    icon: "LayoutDashboard",
+    icon: "LayoutGrid",
+    shortcut: "G O",
   },
   {
-    name: "Memories",
-    href: "/dashboard/memories",
-    icon: "Brain",
+    name: "Ask Recallio",
+    href: "/dashboard/ask",
+    icon: "Sparkles",
+    shortcut: "G A",
+    badge: "AI",
   },
+  {
+    name: "Analytics",
+    href: "/dashboard/analytics",
+    icon: "BarChart3",
+    shortcut: "G N",
+  },
+  {
+    name: "All Memories",
+    href: "/dashboard/memories",
+    icon: "Layers",
+    shortcut: "G M",
+  },
+  {
+    name: "Reminders",
+    href: "/dashboard/reminders",
+    icon: "BellRing",
+    shortcut: "G R",
+  },
+];
+
+export const collectionItems = [
   {
     name: "Jobs",
     href: "/dashboard/jobs",
@@ -35,13 +59,10 @@ export const navigationItems = [
     icon: "CalendarDays",
   },
   {
-    name: "Reminders",
-    href: "/dashboard/reminders",
-    icon: "Bell",
-  },
-  {
     name: "Other",
     href: "/dashboard/other",
-    icon: "Package",
+    icon: "FolderClosed",
   },
 ];
+
+export const navigationItems = [...workspaceItems, ...collectionItems];

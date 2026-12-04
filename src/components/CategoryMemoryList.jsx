@@ -7,17 +7,17 @@ import {
   MapPin,
   CalendarClock,
   FolderOpen,
-  Upload,
-  ArrowRight,
+  Plus,
+  ArrowUpRight,
   Image as ImageIcon,
 } from "lucide-react";
 import { APP_NAME } from "@/lib/brand";
 
 const statusStyles = {
-  processed: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  processing: "bg-amber-50 text-amber-700 ring-amber-200",
-  uploaded: "bg-gray-100 text-gray-600 ring-gray-200",
-  failed: "bg-red-50 text-red-700 ring-red-200",
+  processed: "bg-[#0F766E]/10 text-[#0F766E]",
+  processing: "bg-[#B45309]/10 text-[#B45309]",
+  uploaded: "bg-[#ECE9E1] text-[#63625C]",
+  failed: "bg-[#C8372D]/10 text-[#C8372D]",
 };
 
 export default function CategoryMemoryList({
@@ -28,53 +28,56 @@ export default function CategoryMemoryList({
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#DDD9D0] pb-5 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E04F26]">
+            COLLECTION · {memories.length} ITEMS
+          </span>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#141413] sm:text-3xl">
             {title}
           </h1>
-          <p className="mt-1 text-sm text-gray-500">{description}</p>
+          <p className="mt-1 text-sm text-[#63625C]">{description}</p>
         </div>
 
         <Link
           href="/dashboard/upload"
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+          className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#141413] px-3.5 py-2 font-mono text-xs font-semibold text-[#F4F2ED] transition hover:bg-[#E04F26]"
         >
-          <Upload className="h-4 w-4" />
-          Upload Screenshot
+          <Plus className="h-3.5 w-3.5" />
+          CAPTURE MEMORY
         </Link>
       </div>
 
       {/* Empty State */}
       {memories.length === 0 && (
-        <div className="rounded-2xl border-2 border-dashed border-gray-200 bg-white p-12 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-indigo-50">
-            <FolderOpen className="h-7 w-7 text-indigo-500" />
+        <div className="rounded-xl border border-dashed border-[#D5D1C7] bg-white p-12 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg border border-[#DDD9D0] bg-[#F4F2ED]">
+            <FolderOpen className="h-5 w-5 text-[#E04F26]" />
           </div>
 
-          <h2 className="mt-4 text-lg font-semibold text-gray-900">
+          <h2 className="mt-4 text-base font-semibold text-[#141413]">
             No {title.toLowerCase()} saved yet
           </h2>
 
-          <p className="mx-auto mt-1.5 max-w-md text-sm text-gray-500">
+          <p className="mx-auto mt-1.5 max-w-md text-xs text-[#63625C]">
             Save a screenshot belonging to this category and {APP_NAME} will
-            extract the details and organize it here automatically.
+            extract the details and file it here automatically.
           </p>
 
           <div className="mt-6 flex items-center justify-center gap-3">
             <Link
               href="/dashboard/upload"
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#141413] px-4 py-2 font-mono text-xs font-semibold text-[#F4F2ED] transition hover:bg-[#E04F26]"
             >
-              <Upload className="h-4 w-4" />
-              Upload Screenshot
+              <Plus className="h-3.5 w-3.5" />
+              CAPTURE SCREENSHOT
             </Link>
 
             <Link
               href="/dashboard"
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+              className="rounded-md border border-[#DDD9D0] bg-white px-4 py-2 font-mono text-xs font-medium text-[#141413] transition hover:border-[#141413]"
             >
-              Back to Dashboard
+              OVERVIEW
             </Link>
           </div>
         </div>
@@ -92,10 +95,10 @@ export default function CategoryMemoryList({
               <Link
                 key={memory.id}
                 href={`/dashboard/memories/${memory.id}`}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md"
+                className="group flex flex-col overflow-hidden rounded-xl border border-[#DDD9D0] bg-white transition hover:border-[#141413] hover:shadow-[0_4px_16px_rgba(20,20,19,0.06)]"
               >
                 {/* Image */}
-                <div className="relative h-44 overflow-hidden bg-gray-100">
+                <div className="relative h-44 overflow-hidden border-b border-[#E0DDD4] bg-[#ECE9E1]">
                   {memory.imageUrl ? (
                     <img
                       src={memory.imageUrl}
@@ -104,12 +107,11 @@ export default function CategoryMemoryList({
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center">
-                      <ImageIcon className="h-10 w-10 text-gray-300" />
+                      <ImageIcon className="h-8 w-8 text-[#9A9890]" />
                     </div>
                   )}
 
-                  {/* Category */}
-                  <div className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold capitalize text-gray-800 shadow-xs backdrop-blur">
+                  <div className="absolute left-3 top-3 rounded border border-[#DDD9D0] bg-[#FFFFFF]/95 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#141413]">
                     {memory.category || "other"}
                   </div>
                 </div>
@@ -117,15 +119,15 @@ export default function CategoryMemoryList({
                 {/* Content */}
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <div>
-                    <h2 className="line-clamp-2 text-base font-semibold text-gray-900 group-hover:text-indigo-700">
+                    <h2 className="line-clamp-2 text-sm font-semibold text-[#141413] group-hover:text-[#E04F26]">
                       {info?.title || memory.fileName?.replace(/\.[^.]+$/, "")}
                     </h2>
 
-                    <div className="mt-3 space-y-1.5 text-sm text-gray-600">
+                    <div className="mt-3 space-y-1.5 text-xs text-[#63625C]">
                       {info?.company && (
                         <p className="flex items-center gap-2">
-                          <Building2 className="h-4 w-4 shrink-0 text-gray-400" />
-                          <span className="truncate font-medium">
+                          <Building2 className="h-3.5 w-3.5 shrink-0 text-[#8E8C84]" />
+                          <span className="truncate font-medium text-[#141413]">
                             {info.company}
                           </span>
                         </p>
@@ -133,23 +135,23 @@ export default function CategoryMemoryList({
 
                       {info?.role && (
                         <p className="flex items-center gap-2">
-                          <Briefcase className="h-4 w-4 shrink-0 text-gray-400" />
+                          <Briefcase className="h-3.5 w-3.5 shrink-0 text-[#8E8C84]" />
                           <span className="truncate">{info.role}</span>
                         </p>
                       )}
 
                       {info?.location && (
                         <p className="flex items-center gap-2">
-                          <MapPin className="h-4 w-4 shrink-0 text-gray-400" />
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#8E8C84]" />
                           <span className="truncate">{info.location}</span>
                         </p>
                       )}
 
                       {info?.deadline && (
-                        <p className="flex items-center gap-2 text-amber-700">
-                          <CalendarClock className="h-4 w-4 shrink-0 text-amber-500" />
+                        <p className="flex items-center gap-2 font-mono text-[11px] text-[#B45309]">
+                          <CalendarClock className="h-3.5 w-3.5 shrink-0" />
                           <span>
-                            Deadline:{" "}
+                            DUE{" "}
                             {new Date(info.deadline).toLocaleDateString(
                               "en-IN",
                               {
@@ -163,13 +165,12 @@ export default function CategoryMemoryList({
                       )}
                     </div>
 
-                    {/* Skills */}
                     {info?.skills?.length > 0 && (
                       <div className="mt-4 flex flex-wrap gap-1.5">
                         {info.skills.slice(0, 4).map((skill) => (
                           <span
                             key={skill}
-                            className="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"
+                            className="rounded bg-[#F4F2ED] px-2 py-0.5 font-mono text-[10px] font-medium text-[#141413]"
                           >
                             {skill}
                           </span>
@@ -179,16 +180,16 @@ export default function CategoryMemoryList({
                   </div>
 
                   {/* Footer */}
-                  <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-3.5">
+                  <div className="mt-5 flex items-center justify-between border-t border-[#F4F2ED] pt-3">
                     <span
-                      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize ring-1 ring-inset ${statusClass}`}
+                      className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${statusClass}`}
                     >
                       {memory.status}
                     </span>
 
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 transition group-hover:translate-x-0.5">
-                      View memory
-                      <ArrowRight className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-[#141413] group-hover:text-[#E04F26]">
+                      INSPECT
+                      <ArrowUpRight className="h-3.5 w-3.5" />
                     </span>
                   </div>
                 </div>

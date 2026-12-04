@@ -22,17 +22,17 @@ export default function CopyTextButton({ text, label = "Copy text" }) {
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
+      className="inline-flex items-center gap-1.5 rounded-md border border-[#DDD9D0] bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-[#141413] transition hover:border-[#141413]"
     >
       {copied ? (
         <>
-          <Check className="h-3.5 w-3.5 text-emerald-600" />
-          Copied
+          <Check className="h-3.5 w-3.5 text-[#0F766E]" />
+          COPIED
         </>
       ) : (
         <>
-          <Copy className="h-3.5 w-3.5 text-gray-400" />
-          {label}
+          <Copy className="h-3.5 w-3.5 text-[#E04F26]" />
+          {label.toUpperCase()}
         </>
       )}
     </button>

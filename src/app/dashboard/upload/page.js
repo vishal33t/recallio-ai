@@ -219,19 +219,22 @@ export default function UploadPage() {
   const busy = stage === "uploading" || stage === "processing";
 
   return (
-    <div className="mx-auto w-full max-w-2xl p-6">
+    <div className="mx-auto w-full max-w-2xl py-4">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E04F26]">
+          INGESTION PIPELINE
+        </span>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#141413]">
           Save a new memory
         </h1>
 
-        <p className="mt-1 text-sm text-gray-500">
-          Upload a screenshot. Recallio reads it, organizes it and makes it
-          searchable.
+        <p className="mt-1 text-sm text-[#63625C]">
+          Upload a screenshot. Recallio reads it with Vision AI &amp; OCR,
+          extracts deadlines, and indexes it for semantic recall.
         </p>
       </div>
 
-      <div className="rounded-2xl border bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-[#DDD9D0] bg-white p-6 shadow-xs">
         {/* Drop zone */}
         {!file && (
           <div
@@ -245,32 +248,34 @@ export default function UploadPage() {
               setDragging(false);
               selectFile(event.dataTransfer.files?.[0]);
             }}
-            className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-14 text-center transition ${
+            className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-14 text-center transition ${
               dragging
-                ? "border-indigo-500 bg-indigo-50"
-                : "border-gray-300 hover:border-gray-400"
+                ? "border-[#E04F26] bg-[#E04F26]/5"
+                : "border-[#D5D1C7] bg-[#F4F2ED]/40 hover:border-[#141413]/40"
             }`}
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
-              <Upload size={22} />
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[#DDD9D0] bg-white text-[#E04F26]">
+              <Upload size={20} />
             </div>
 
-            <p className="mt-4 font-medium">Drag a screenshot here</p>
+            <p className="mt-4 font-semibold text-[#141413]">
+              Drag a screenshot here
+            </p>
 
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-[#63625C]">
               or choose a file from your device
             </p>
 
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="mt-5 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-700"
+              className="mt-5 rounded-md bg-[#141413] px-4 py-2 font-mono text-xs font-semibold text-[#F4F2ED] transition hover:bg-[#E04F26]"
             >
-              Choose image
+              CHOOSE IMAGE
             </button>
 
-            <p className="mt-4 text-xs text-gray-400">
-              PNG, JPG or WEBP · up to 5 MB
+            <p className="mt-4 font-mono text-[11px] text-[#8E8C84]">
+              PNG, JPG OR WEBP · MAX 5 MB
             </p>
           </div>
         )}
@@ -321,9 +326,9 @@ export default function UploadPage() {
                   <span className="text-gray-500">{progress}%</span>
                 </div>
 
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-100">
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#ECE9E1]">
                   <div
-                    className="h-full rounded-full bg-indigo-600 transition-all"
+                    className="h-full rounded-full bg-[#E04F26] transition-all"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -333,19 +338,19 @@ export default function UploadPage() {
             {/* Processing (status comes from the server) */}
             {stage === "processing" && (
               <div
-                className="mt-6 flex items-start gap-3 rounded-xl bg-indigo-50 p-4"
+                className="mt-6 flex items-start gap-3 rounded-lg border border-[#DDD9D0] bg-[#181816] p-4 text-[#F4F2ED]"
                 role="status"
               >
-                <div className="mt-0.5 h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
+                <div className="mt-0.5 h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#E04F26] border-t-transparent" />
 
                 <div>
-                  <p className="text-sm font-medium text-indigo-900">
-                    Recallio is reading your screenshot
+                  <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#E04F26]">
+                    Recallio AI Parsing Screenshot…
                   </p>
 
-                  <p className="mt-1 text-sm text-indigo-700">
-                    You can leave this page. Processing continues in the
-                    background and the memory will appear in your vault.
+                  <p className="mt-1 text-xs text-[#D5D1C7]">
+                    You can leave this page. Extraction, vector indexing, and
+                    deadline detection continue in the background.
                   </p>
                 </div>
               </div>
@@ -429,9 +434,9 @@ export default function UploadPage() {
               <button
                 type="button"
                 onClick={handleUpload}
-                className="mt-6 w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-indigo-500"
+                className="mt-6 w-full rounded-md bg-[#E04F26] px-4 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#c9421c]"
               >
-                Save to Recallio
+                Save &amp; Analyze with Recallio
               </button>
             )}
           </div>

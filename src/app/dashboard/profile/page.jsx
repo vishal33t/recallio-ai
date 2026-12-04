@@ -18,16 +18,16 @@ export default async function ProfilePage() {
   if (!user) redirect("/login");
 
   return (
-    <div className="flex min-h-screen bg-gray-50 text-gray-900">
+    <div className="flex min-h-screen bg-[#F4F2ED] text-[#141413]">
       <DashboardSidebar />
 
-      <div className="flex flex-1 flex-col md:ml-64">
+      <div className="flex flex-1 flex-col md:ml-60">
         <DashboardHeader
           title="Profile"
-          subtitle={`Manage your ${APP_NAME} account`}
+          subtitle={`Manage your ${APP_NAME} workspace account`}
         />
 
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 sm:p-6">
           <div className="mx-auto max-w-3xl">
             <ProfileForm
               initialName={user.name || ""}

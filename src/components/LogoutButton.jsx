@@ -10,10 +10,11 @@ export default function LogoutButton() {
 
   return (
     <button
+      type="button"
       onClick={handleLogout}
-      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-600 transition hover:bg-red-50"
+      className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-[#C8372D] transition hover:bg-[#C8372D]/10"
     >
-      <LogOut className="h-4 w-4" />
+      <LogOut className="h-3.5 w-3.5" />
       Sign out
     </button>
   );

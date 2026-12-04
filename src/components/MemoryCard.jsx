@@ -1,97 +1,111 @@
 import Link from "next/link";
-import { Image as ImageIcon, Clock, Tag } from "lucide-react";
+import { Image as ImageIcon, CalendarClock, ArrowUpRight } from "lucide-react";
 
-const categoryColors = {
-  job: "bg-blue-50 text-blue-700 ring-blue-100",
-  internship: "bg-violet-50 text-violet-700 ring-violet-100",
-  course: "bg-amber-50 text-amber-700 ring-amber-100",
-  product: "bg-emerald-50 text-emerald-700 ring-emerald-100",
-  event: "bg-rose-50 text-rose-700 ring-rose-100",
-  other: "bg-gray-50 text-gray-700 ring-gray-100",
-};
-
-const statusDot = {
-  processed: "bg-emerald-400",
-  processing: "bg-amber-400 animate-pulse",
-  uploaded: "bg-gray-300",
-  failed: "bg-red-400",
+const STATUS_BADGE = {
+  processed: { label: "INDEXED", cls: "text-[#0F766E] bg-[#0F766E]/10" },
+  processing: { label: "PARSING", cls: "text-[#B45309] bg-[#B45309]/10" },
+  uploaded: { label: "QUEUED", cls: "text-[#63625C] bg-[#ECE9E1]" },
+  failed: { label: "FAILED", cls: "text-[#C8372D] bg-[#C8372D]/10" },
 };
 
 export default function MemoryCard({ memory }) {
-  // Prefer extracted title, fall back to filename without extension
+  const info = memory.extractedInformation;
   const title =
-    memory.extractedInformation?.title ||
+    info?.title ||
     memory.fileName?.replace(/\.[^.]+$/, "") ||
     "Untitled Memory";
 
   const excerpt =
-    memory.extractedInformation?.summary ||
-    memory.extractedInformation?.extractedText?.slice(0, 120) ||
+    info?.summary ||
     memory.extractedText?.slice(0, 120) ||
     null;
 
-  const category = memory.category?.toLowerCase();
-  const categoryStyle = categoryColors[category] || categoryColors.other;
-  const dot = statusDot[memory.status] || "bg-gray-300";
+  const category = (memory.category || "other").toUpperCase();
+  const status = STATUS_BADGE[memory.status] || STATUS_BADGE.uploaded;
+  const skills = Array.isArray(info?.skills) ? info.skills.slice(0, 3) : [];
 
   return (
     <Link
       href={`/dashboard/memories/${memory.id}`}
-      className="group flex overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md"
+      className="group flex overflow-hidden rounded-xl border border-[#DDD9D0] bg-white transition hover:border-[#141413] hover:shadow-[0_4px_16px_rgba(20,20,19,0.06)]"
     >
       {/* Thumbnail */}
-      <div className="relative h-auto w-28 shrink-0 overflow-hidden bg-gray-50 sm:w-32">
+      <div className="relative w-28 shrink-0 overflow-hidden border-r border-[#E0DDD4] bg-[#ECE9E1] sm:w-36">
         {memory.imageUrl ? (
           <img
             src={memory.imageUrl}
             alt={title}
-            className="h-full w-full object-cover transition group-hover:scale-105"
+            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full min-h-[7rem] items-center justify-center">
-            <ImageIcon className="h-8 w-8 text-gray-300" />
+          <div className="flex h-full min-h-[8rem] items-center justify-center">
+            <ImageIcon className="h-7 w-7 text-[#9A9890]" />
           </div>
         )}
-
-        {/* Status dot */}
-        <span
-          className={`absolute right-2 top-2 h-2.5 w-2.5 rounded-full ring-2 ring-white ${dot}`}
-          title={memory.status}
-        />
       </div>
 
       {/* Content */}
-      <div className="flex flex-1 flex-col justify-between p-4">
+      <div className="flex min-w-0 flex-1 flex-col justify-between p-4">
         <div>
-          {/* Category badge */}
-          {category && (
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${categoryStyle}`}
-            >
-              <Tag className="h-2.5 w-2.5" />
-              {category.charAt(0).toUpperCase() + category.slice(1)}
-            </span>
-          )}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <span className="rounded border border-[#E0DDD4] bg-[#F4F2ED] px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#141413]">
+                {category}
+              </span>
+              <span
+                className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${status.cls}`}
+              >
+                {status.label}
+              </span>
+            </div>
 
-          <h3 className="mt-1.5 line-clamp-1 font-semibold text-gray-900 group-hover:text-indigo-700">
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#9A9890] transition group-hover:text-[#E04F26]" />
+          </div>
+
+          <h3 className="mt-2 line-clamp-1 text-sm font-semibold text-[#141413] group-hover:text-[#E04F26]">
             {title}
           </h3>
 
+          {(info?.company || info?.role) && (
+            <p className="mt-0.5 truncate text-xs font-medium text-[#63625C]">
+              {[info.company, info.role].filter(Boolean).join(" · ")}
+            </p>
+          )}
+
           {excerpt && (
-            <p className="mt-1 line-clamp-2 text-sm text-gray-500">
+            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#63625C]">
               {excerpt}
             </p>
           )}
         </div>
 
         {/* Footer */}
-        <div className="mt-3 flex items-center gap-1 text-xs text-gray-400">
-          <Clock className="h-3 w-3" />
-          {new Date(memory.createdAt).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          })}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F4F2ED] pt-2.5">
+          <div className="flex flex-wrap gap-1">
+            {skills.map((skill) => (
+              <span
+                key={skill}
+                className="rounded bg-[#F4F2ED] px-1.5 py-0.5 font-mono text-[10px] text-[#63625C]"
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2 font-mono text-[10px] text-[#8E8C84]">
+            {info?.deadline && (
+              <span className="inline-flex items-center gap-1 text-[#B45309]">
+                <CalendarClock className="h-3 w-3" />
+                {new Date(info.deadline).toISOString().slice(0, 10)}
+              </span>
+            )}
+            <span>
+              {new Date(memory.createdAt).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+              })}
+            </span>
+          </div>
         </div>
       </div>
     </Link>

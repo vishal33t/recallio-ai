@@ -7,42 +7,33 @@ const iconComponents = {
   CheckCircle2,
 };
 
-const colorMap = {
-  indigo: "bg-indigo-50 text-indigo-600",
-  violet: "bg-violet-50 text-violet-600",
-  amber: "bg-amber-50 text-amber-600",
-  emerald: "bg-emerald-50 text-emerald-600",
-  rose: "bg-rose-50 text-rose-600",
-  sky: "bg-sky-50 text-sky-600",
-};
-
-export default function StatCard({
-  title,
-  value,
-  description,
-  icon,
-  color = "indigo",
-}) {
+export default function StatCard({ title, value, description, icon, code }) {
   const Icon = iconComponents[icon];
-  const colorClass = colorMap[color] || colorMap.indigo;
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:shadow-md">
+    <div className="rounded-xl border border-[#DDD9D0] bg-white p-5 transition hover:border-[#141413]/40">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm font-medium text-gray-500">{title}</p>
-          <h3 className="mt-2 text-3xl font-bold text-gray-900">{value}</h3>
+          {code && (
+            <p className="font-mono text-[10px] font-semibold tracking-widest text-[#8E8C84]">
+              {code}
+            </p>
+          )}
+          <p className="mt-1 text-xs font-medium text-[#63625C]">{title}</p>
+          <h3 className="mt-1.5 font-mono text-3xl font-bold text-[#141413]">
+            {value}
+          </h3>
         </div>
 
         {Icon && (
-          <div className={`rounded-lg p-2.5 ${colorClass}`}>
-            <Icon className="h-5 w-5" />
+          <div className="rounded-md border border-[#E0DDD4] bg-[#F4F2ED] p-2 text-[#E04F26]">
+            <Icon className="h-4 w-4" />
           </div>
         )}
       </div>
 
       {description && (
-        <p className="mt-3 text-sm text-gray-500">{description}</p>
+        <p className="mt-3 text-xs text-[#63625C]">{description}</p>
       )}
     </div>
   );
