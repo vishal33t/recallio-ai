@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { attachSignedImageUrls } from "@/lib/storage";
+import { checkRateLimit } from "@/lib/rateLimit";
 import { generateEmbedding } from "@/services/embeddingService";
 import { generateWithFallback } from "@/services/aiService";
 
@@ -51,6 +52,24 @@ export async function POST(request) {
       return NextResponse.json(
         { success: false, message: "Unauthorized." },
         { status: 401 }
+      );
+    }
+
+    const rate = checkRateLimit(`ask:${session.user.id}`, {
+      limit: 20,
+      windowMs: 60 * 1000,
+    });
+
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "You're asking too fast. Please wait a moment and try again.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        }
       );
     }
 

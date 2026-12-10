@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { attachSignedImageUrls } from "@/lib/storage";
+import { checkRateLimit } from "@/lib/rateLimit";
 import { generateEmbedding } from "@/services/embeddingService";
 
 export async function GET(request) {
@@ -11,6 +12,24 @@ export async function GET(request) {
       return NextResponse.json(
         { success: false, message: "Unauthorized." },
         { status: 401 }
+      );
+    }
+
+    const rate = checkRateLimit(`semantic:${session.user.id}`, {
+      limit: 30,
+      windowMs: 60 * 1000,
+    });
+
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Too many semantic searches. Please wait a moment.",
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        }
       );
     }
 

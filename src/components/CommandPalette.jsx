@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   Search,
@@ -55,9 +56,14 @@ const QUICK_ACTIONS = [
 export default function CommandPalette() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     function onKeyDown(event) {
@@ -142,155 +148,167 @@ export default function CommandPalette() {
         </kbd>
       </button>
 
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]">
-          <div
-            className="fixed inset-0 bg-[#141413]/45 backdrop-blur-xs"
-            onClick={() => setOpen(false)}
-          />
+      {open &&
+        mounted &&
+        createPortal(
+          <div className="fixed inset-0 z-[70] flex items-start justify-center p-4 pt-[12vh]">
+            <div
+              className="fixed inset-0 bg-[#141413]/45 backdrop-blur-xs"
+              onClick={() => setOpen(false)}
+            />
 
-          <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-xl border border-[#DDD9D0] bg-[#FFFFFF] shadow-2xl">
-            {/* Search Input */}
-            <div className="flex items-center gap-3 border-b border-[#E0DDD4] px-4 py-3">
-              <Search className="h-4 w-4 shrink-0 text-[#E04F26]" />
-              <input
-                autoFocus
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && query.trim()) {
-                    if (results.length > 0) {
-                      navigate(`/dashboard/memories/${results[0].id}`);
-                    } else {
-                      navigate(`/dashboard/ask?q=${encodeURIComponent(query.trim())}`);
+            <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-xl border border-[#DDD9D0] bg-[#FFFFFF] shadow-2xl">
+              {/* Search Input */}
+              <div className="flex items-center gap-3 border-b border-[#E0DDD4] px-4 py-3">
+                <Search className="h-4 w-4 shrink-0 text-[#E04F26]" />
+                <input
+                  autoFocus
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && query.trim()) {
+                      if (results.length > 0) {
+                        navigate(`/dashboard/memories/${results[0].id}`);
+                      } else {
+                        navigate(
+                          `/dashboard/ask?q=${encodeURIComponent(query.trim())}`
+                        );
+                      }
                     }
-                  }
-                }}
-                placeholder="Type to search memories or ask Recallio AI…"
-                className="w-full bg-transparent text-sm text-[#141413] placeholder:text-[#9A9890] focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded p-1 text-[#9A9890] hover:bg-[#F4F2ED] hover:text-[#141413]"
-                aria-label="Close command palette"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="max-h-[60vh] overflow-y-auto p-2">
-              {/* Ask AI Direct Option when typing */}
-              {query.trim() && (
+                  }}
+                  placeholder="Type to search memories or ask Recallio AI…"
+                  className="w-full bg-transparent text-sm text-[#141413] placeholder:text-[#9A9890] focus:outline-none"
+                />
                 <button
                   type="button"
-                  onClick={() =>
-                    navigate(
-                      `/dashboard/ask?q=${encodeURIComponent(query.trim())}`
-                    )
-                  }
-                  className="mb-2 flex w-full items-center justify-between rounded-lg border border-[#E04F26]/25 bg-[#E04F26]/5 px-3 py-2.5 text-left transition hover:bg-[#E04F26]/10"
+                  onClick={() => setOpen(false)}
+                  className="rounded p-1 text-[#9A9890] hover:bg-[#F4F2ED] hover:text-[#141413]"
+                  aria-label="Close command palette"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <Sparkles className="h-4 w-4 text-[#E04F26]" />
-                    <div>
-                      <p className="text-sm font-medium text-[#141413]">
-                        Ask Recallio AI: &ldquo;{query.trim()}&rdquo;
-                      </p>
-                      <p className="text-xs text-[#63625C]">
-                        Run RAG search &amp; synthesis across all screenshots
-                      </p>
-                    </div>
-                  </div>
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E04F26]">
-                    ENTER ↵
-                  </span>
+                  <X className="h-4 w-4" />
                 </button>
-              )}
+              </div>
 
-              {/* Live Memory Results */}
-              {query.trim() && (
-                <div className="mb-2">
-                  <p className="px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#9A9890]">
-                    {searching ? "Searching Vault…" : `Matching Memories (${results.length})`}
-                  </p>
+              <div className="max-h-[60vh] overflow-y-auto p-2">
+                {/* Ask AI Direct Option when typing */}
+                {query.trim() && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(
+                        `/dashboard/ask?q=${encodeURIComponent(query.trim())}`
+                      )
+                    }
+                    className="mb-2 flex w-full items-center justify-between rounded-lg border border-[#E04F26]/25 bg-[#E04F26]/5 px-3 py-2.5 text-left transition hover:bg-[#E04F26]/10"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Sparkles className="h-4 w-4 text-[#E04F26]" />
+                      <div>
+                        <p className="text-sm font-medium text-[#141413]">
+                          Ask Recallio AI: &ldquo;{query.trim()}&rdquo;
+                        </p>
+                        <p className="text-xs text-[#63625C]">
+                          Run RAG search &amp; synthesis across all screenshots
+                        </p>
+                      </div>
+                    </div>
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E04F26]">
+                      ENTER ↵
+                    </span>
+                  </button>
+                )}
 
-                  {!searching && results.length === 0 ? (
-                    <p className="px-2 py-2 text-xs text-[#63625C]">
-                      No direct keyword match — press Enter to ask Recallio AI semantically.
+                {/* Live Memory Results */}
+                {query.trim() && (
+                  <div className="mb-2">
+                    <p className="px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#9A9890]">
+                      {searching
+                        ? "Searching Vault…"
+                        : `Matching Memories (${results.length})`}
                     </p>
-                  ) : (
-                    results.map((mem) => (
-                      <button
-                        key={mem.id}
-                        type="button"
-                        onClick={() => navigate(`/dashboard/memories/${mem.id}`)}
-                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left transition hover:bg-[#F4F2ED]"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-[#141413]">
-                            {mem.extractedInformation?.title || mem.fileName}
-                          </p>
-                          <p className="truncate text-xs text-[#63625C]">
-                            {mem.extractedInformation?.company || mem.category || "Memory"}
-                          </p>
-                        </div>
-                        <span className="ml-3 shrink-0 rounded border border-[#E0DDD4] bg-[#F4F2ED] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#63625C]">
-                          {mem.category || "other"}
-                        </span>
-                      </button>
-                    ))
-                  )}
-                </div>
-              )}
 
-              {/* Quick Actions */}
-              {filteredActions.length > 0 && (
-                <div>
-                  <p className="px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#9A9890]">
-                    Workspace Commands
-                  </p>
-                  {filteredActions.map((action) => {
-                    const Icon = action.icon;
-                    return (
-                      <button
-                        key={action.href}
-                        type="button"
-                        onClick={() => navigate(action.href)}
-                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left transition hover:bg-[#F4F2ED]"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <Icon className="h-4 w-4 text-[#63625C]" />
-                          <div>
-                            <p className="text-sm font-medium text-[#141413]">
-                              {action.label}
+                    {!searching && results.length === 0 ? (
+                      <p className="px-2 py-2 text-xs text-[#63625C]">
+                        No direct keyword match — press Enter to ask Recallio AI
+                        semantically.
+                      </p>
+                    ) : (
+                      results.map((mem) => (
+                        <button
+                          key={mem.id}
+                          type="button"
+                          onClick={() =>
+                            navigate(`/dashboard/memories/${mem.id}`)
+                          }
+                          className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left transition hover:bg-[#F4F2ED]"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-[#141413]">
+                              {mem.extractedInformation?.title || mem.fileName}
                             </p>
-                            <p className="text-xs text-[#63625C]">
-                              {action.hint}
+                            <p className="truncate text-xs text-[#63625C]">
+                              {mem.extractedInformation?.company ||
+                                mem.category ||
+                                "Memory"}
                             </p>
                           </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-[10px] font-medium text-[#9A9890]">
-                            {action.tag}
+                          <span className="ml-3 shrink-0 rounded border border-[#E0DDD4] bg-[#F4F2ED] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#63625C]">
+                            {mem.category || "other"}
                           </span>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-[#9A9890]" />
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
 
-            <div className="flex items-center justify-between border-t border-[#E0DDD4] bg-[#F4F2ED]/60 px-4 py-2 font-mono text-[10px] text-[#63625C]">
-              <span>RECALLIO COMMAND ENGINE</span>
-              <span>ESC TO CLOSE</span>
+                {/* Quick Actions */}
+                {filteredActions.length > 0 && (
+                  <div>
+                    <p className="px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#9A9890]">
+                      Workspace Commands
+                    </p>
+                    {filteredActions.map((action) => {
+                      const Icon = action.icon;
+                      return (
+                        <button
+                          key={action.href}
+                          type="button"
+                          onClick={() => navigate(action.href)}
+                          className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left transition hover:bg-[#F4F2ED]"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <Icon className="h-4 w-4 text-[#63625C]" />
+                            <div>
+                              <p className="text-sm font-medium text-[#141413]">
+                                {action.label}
+                              </p>
+                              <p className="text-xs text-[#63625C]">
+                                {action.hint}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-[10px] font-medium text-[#9A9890]">
+                              {action.tag}
+                            </span>
+                            <ArrowUpRight className="h-3.5 w-3.5 text-[#9A9890]" />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between border-t border-[#E0DDD4] bg-[#F4F2ED]/60 px-4 py-2 font-mono text-[10px] text-[#63625C]">
+                <span>RECALLIO COMMAND ENGINE</span>
+                <span>ESC TO CLOSE</span>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }
