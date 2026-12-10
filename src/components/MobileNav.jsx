@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -39,7 +40,12 @@ const iconMap = {
 
 export default function MobileNav() {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const renderGroup = (label, items) => (
     <div className="mb-4">
@@ -94,49 +100,52 @@ export default function MobileNav() {
         <Menu className="h-4 w-4" />
       </button>
 
-      {open && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <div
-            className="fixed inset-0 bg-[#141413]/45 backdrop-blur-xs"
-            onClick={() => setOpen(false)}
-          />
+      {open &&
+        mounted &&
+        createPortal(
+          <div className="fixed inset-0 z-[70] md:hidden">
+            <div
+              className="fixed inset-0 bg-[#141413]/50 backdrop-blur-xs"
+              onClick={() => setOpen(false)}
+            />
 
-          <aside className="fixed inset-y-0 left-0 flex w-64 flex-col border-r border-[#DDD9D0] bg-[#ECE9E1] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#DDD9D0] px-4 py-3.5">
-              <div className="flex items-center gap-2.5">
-                <BrandMark size={22} />
-                <span className="text-[15px] font-bold tracking-tight text-[#141413]">
-                  {APP_NAME}
-                </span>
+            <aside className="fixed inset-y-0 left-0 flex w-64 flex-col border-r border-[#DDD9D0] bg-[#ECE9E1] shadow-2xl">
+              <div className="flex items-center justify-between border-b border-[#DDD9D0] px-4 py-3.5">
+                <div className="flex items-center gap-2.5">
+                  <BrandMark size={22} />
+                  <span className="text-[15px] font-bold tracking-tight text-[#141413]">
+                    {APP_NAME}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="rounded p-1 text-[#63625C] hover:bg-[#E2DFD6] hover:text-[#141413]"
+                  aria-label="Close navigation menu"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded p-1 text-[#63625C] hover:bg-[#E2DFD6] hover:text-[#141413]"
-                aria-label="Close navigation menu"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
-            <div className="px-3 pt-4 pb-2">
-              <Link
-                href="/dashboard/upload"
-                onClick={() => setOpen(false)}
-                className="flex w-full items-center justify-center gap-2 rounded-md bg-[#141413] px-3 py-2.5 text-xs font-semibold tracking-wide text-[#F4F2ED]"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                CAPTURE MEMORY
-              </Link>
-            </div>
+              <div className="px-3 pt-4 pb-2">
+                <Link
+                  href="/dashboard/upload"
+                  onClick={() => setOpen(false)}
+                  className="flex w-full items-center justify-center gap-2 rounded-md bg-[#141413] px-3 py-2.5 text-xs font-semibold tracking-wide text-[#F4F2ED]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  CAPTURE MEMORY
+                </Link>
+              </div>
 
-            <nav className="flex-1 overflow-y-auto px-3 py-3">
-              {renderGroup("Workspace", workspaceItems)}
-              {renderGroup("Collections", collectionItems)}
-            </nav>
-          </aside>
-        </div>
-      )}
+              <nav className="flex-1 overflow-y-auto px-3 py-3">
+                {renderGroup("Workspace", workspaceItems)}
+                {renderGroup("Collections", collectionItems)}
+              </nav>
+            </aside>
+          </div>,
+          document.body
+        )}
     </>
   );
 }
